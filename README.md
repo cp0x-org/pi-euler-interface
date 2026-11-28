@@ -2,6 +2,8 @@ Languages: [English](./README.md) | [中文](./README_CH.md)
 
 # Permissionless Euler Interface by cp0x
 
+Live at [euler.cp0x.com](https://euler.cp0x.com/), part of [Permissionless Interfaces by cp0x](https://pi.cp0x.com).
+
 A permissionless interface for the Euler protocol, built on the Berry MUI template (React 19 + Vite + MUI 7) with wallet connectivity (wagmi + RainbowKit).
 
 The `/explore`, `/earn`, `/lend`, `/borrow`, and `/portfolio` pages mirror their app.euler.finance counterparts with live data from Euler's public APIs. Explore renders market cards with supply/borrow/liquidity/ROE stats; Earn renders curated capital allocator vaults and each vault detail includes performance, exposure, management, and real wallet-driven ERC-4626 supply/withdraw flows. Lend lists explorable EVK debt vaults with combined base, intrinsic, and reward APY plus risk manager and collateral exposure. Borrow lists (collateral, liability) pairs and its pair detail opens real positions via an EVC batch. Portfolio shows the connected account's deposits and positions with real repay/borrow/add/remove-collateral actions.
