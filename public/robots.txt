@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://euler.cp0x.com/sitemap.xml
