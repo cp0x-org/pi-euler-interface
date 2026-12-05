@@ -17,9 +17,7 @@ export interface RuntimeConfig {
     // official public v3 API (CORS-open) — called directly from the browser
     v3BaseUrl: string;
     tokenImagesBaseUrl: string;
-    // public euler-labels CDN for JSON metadata
-    labelsBaseUrl: string;
-    // public euler-labels repository for binary logo assets
+    // public euler-labels repository, only for legacy bare-file-name logos (v3 labels carry URLs)
     labelsImagesBaseUrl: string;
   };
   walletConnectProjectId: string;

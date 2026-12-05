@@ -22,34 +22,96 @@ export interface EulerTokenList {
   tokens: EulerToken[];
 }
 
-// labels/{chainId}/products.json — keyed by product slug
+// ---- Curation labels (v3 API, /v3/labels/*) ------------------------------------------------
+// Raw rows as the API returns them (view=curation). `resolved` carries the display cascade
+// (vault → product → entity) already applied by the backend.
+
+export interface V3ProductLabel {
+  id: string;
+  chainId: number;
+  entityId: string | null;
+  coBrandEntityIds?: string[] | null;
+  name: string;
+  logo?: string | null;
+  description?: string | null;
+  url?: string | null;
+  portfolioNotice?: string | null;
+  isDeprecated?: boolean | null;
+  deprecationReason?: string | null;
+  notExplorable?: boolean | null;
+  governanceMode?: string | null;
+  anyExplorableLend?: boolean | null;
+  anyExplorableBorrow?: boolean | null;
+  resolved?: { entityName?: string | null; url?: string | null; logo?: string | null } | null;
+}
+
+export interface V3VaultLabel {
+  chainId: number;
+  address: string;
+  vaultType: 'evk' | 'earn' | 'securitize' | string;
+  isEscrow?: boolean | null;
+  productId: string | null;
+  entityId: string | null;
+  name?: string | null;
+  description?: string | null;
+  portfolioNotice?: string | null;
+  isDeprecated?: boolean | null;
+  deprecationReason?: string | null;
+  notExplorableLend?: boolean | null;
+  notExplorableBorrow?: boolean | null;
+  tags?: string[] | null;
+  resolved?: {
+    name?: string | null;
+    description?: string | null;
+    deprecated?: boolean | null;
+    deprecationReason?: string | null;
+    entityId?: string | null;
+    url?: string | null;
+    logo?: string | null;
+  } | null;
+}
+
+export interface V3EntityLabel {
+  id: string;
+  name: string;
+  logo?: string | null;
+  description?: string | null;
+  url?: string | null;
+}
+
+// Product = one market card: a curated group of vaults. Built from /v3/labels/products plus the
+// vault rows of /v3/labels/vaults that reference it (`productId`), keyed by product id.
 export interface EulerProduct {
   name: string;
   description: string;
-  entity: string[] | string; // some products carry a single entity slug as a string
+  entity: string[] | string; // entity id(s): the curator first, co-branding entities after it
   url: string;
   vaults: string[];
   recentlyAdded?: boolean;
   tags?: string[];
   notExplorable?: boolean;
+  deprecated?: boolean;
   deprecationReason?: string;
-  vaultOverrides?: Record<
-    string,
-    {
-      name?: string;
-      description?: string;
-      tags?: string[];
-      notExplorableLend?: boolean;
-    }
-  >;
+  vaultOverrides?: Record<string, EulerProductVaultOverride>;
+}
+
+// Per-vault curation inside a product (/v3/labels/vaults row fields).
+export interface EulerProductVaultOverride {
+  name?: string;
+  description?: string;
+  tags?: string[];
+  notExplorableLend?: boolean;
+  notExplorableBorrow?: boolean;
+  deprecated?: boolean;
+  deprecationReason?: string;
 }
 
 export type EulerProducts = Record<string, EulerProduct>;
 
-// labels/{chainId}/entities.json — keyed by entity slug
+// Curator profile (/v3/labels/entities), keyed by entity id. Entities are chain-agnostic.
 export interface EulerEntity {
   name: string;
-  logo?: string;
+  logo?: string; // absolute URL (v3 image service)
   description?: string;
   url?: string;
   addresses?: Record<string, string>;
@@ -57,10 +119,11 @@ export interface EulerEntity {
 
 export type EulerEntities = Record<string, EulerEntity>;
 
-// labels/{chainId}/earn-vaults.json — strings are shorthand for an address,
-// while object entries may add display metadata or deprecation state.
+// Curated Earn vault (/v3/labels/vaults rows with vaultType = earn).
 export interface EulerEarnVaultLabel {
   address: string;
+  entityId?: string;
+  name?: string;
   description?: string;
   tags?: string[];
   deprecated?: boolean;

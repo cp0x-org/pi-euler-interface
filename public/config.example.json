@@ -4,8 +4,7 @@
   "eulerApi": {
     "baseUrl": "/euler-api",
     "v3BaseUrl": "https://v3.euler.finance",
-    "tokenImagesBaseUrl": "https://token-images.euler.finance",
-    "labelsBaseUrl": "https://labels.euler.finance/master",
+    "tokenImagesBaseUrl": "https://v3.euler.finance/v3/images/tokens",
     "labelsImagesBaseUrl": "https://raw.githubusercontent.com/euler-xyz/euler-labels/master"
   },
   "walletConnectProjectId": "",

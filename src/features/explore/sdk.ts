@@ -18,13 +18,16 @@ async function getExploreSdk(chainId: number) {
       const runtime = getRuntimeConfig();
       const chain = runtime.chains.find((candidate) => candidate.chainId === chainId);
       if (!chain) throw new Error(`Missing RPC configuration for chain ${chainId}`);
+      // No eulerLabelsBaseUrl override: the SDK (1.x) still reads the legacy euler-labels JSON files
+      // and defaults to the raw GitHub repository, which keeps serving them; the retired
+      // labels.euler.finance CDN does not resolve any more. Label lookups failing there are
+      // swallowed by the SDK, and the app's own curation comes from /v3/labels anyway.
       return buildEulerSDK({
         config: {
           rpcUrls: { [chainId]: chain.rpcUrl },
           v3ApiUrl: runtime.eulerApi.v3BaseUrl,
           eVaultServiceAdapter: 'fallback',
-          vaultTypeAdapter: 'fallback',
-          eulerLabelsBaseUrl: runtime.eulerApi.labelsBaseUrl
+          vaultTypeAdapter: 'fallback'
         }
       });
     });

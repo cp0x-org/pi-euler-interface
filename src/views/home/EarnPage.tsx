@@ -89,12 +89,13 @@ function formatUsd(value: number): string {
   return `$${formatShortUSDS(value)}`;
 }
 
-function findAllocator(vault: EulerEarnVault, entities: EulerEntities) {
+function findAllocator(vault: EulerEarnVault, entities: EulerEntities, label?: EulerEarnVaultLabel) {
+  const labelled = label?.entityId ? entities[label.entityId] : undefined;
   const haystack = vault.name.toLowerCase();
   const matches = Object.values(entities)
     .filter((entity) => entity.name && haystack.includes(entity.name.toLowerCase()))
     .sort((a, b) => b.name.length - a.name.length);
-  const entity = matches[0];
+  const entity = labelled ?? matches[0];
 
   return {
     name: entity?.name ?? '-',
@@ -238,7 +239,7 @@ export default function EarnPage() {
 
       return (earnVaultsQueries[index]?.data?.data ?? []).map((vault) => {
         const label = labelMap.get(vault.address.toLowerCase());
-        const allocator = findAllocator(vault, entitiesQueries[index]?.data ?? {});
+        const allocator = findAllocator(vault, entitiesQueries[index]?.data ?? {}, label);
         return {
           ...vault,
           supplyApy: vault.supplyApy == null ? null : vault.supplyApy + (intrinsicByAsset.get(vault.asset.address.toLowerCase()) ?? 0),

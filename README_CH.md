@@ -35,8 +35,7 @@ cp public/config.example.json public/config.json
 `public/config.json`，并在应用渲染之前于运行时加载（修改后无需重新构建）：
 
 - `eulerApi.v3BaseUrl` —— 官方公共 Euler v3 API（`https://v3.euler.finance`）：开放 CORS、无需密钥，由浏览器直接调用。金库数据、APY、资金配置与价格均来自这里。
-- `eulerApi.labelsBaseUrl` —— 公共 `euler-labels` 元数据 CDN，提供产品、实体与策展 Earn 金库列表。
-- `eulerApi.labelsImagesBaseUrl` —— `euler-labels` 的原始公共资源，用于策展方 logo。
+- `eulerApi.labelsImagesBaseUrl` —— `euler-labels` 的原始公共资源，仅用于旧式纯文件名的策展方 logo（v3 标签已带完整 logo URL）。
 - `eulerApi.baseUrl` —— 其余内部链 / 代币元数据接口的基础地址；开发环境下为 `/euler-api`，即一个基于 curl 的缓存 Vite 代理（见 `vite.config.mts`）。
 - `chains[]` —— 链列表，每条链带有 `rpcUrl`（Ankr 节点）；同时供 wagmi transports 与直接 JSON-RPC 调用使用（`src/api/euler.ts` 中的 `rpcCall`）。
 - `walletConnectProjectId`、`defaultChainId`、`eulerApi.tokenImagesBaseUrl`。
@@ -54,11 +53,9 @@ cp public/config.example.json public/config.json
 - `GET /v3/evk/vaults?chainId=` —— 扁平金库列表（分页，limit ≤ 100）
 - `GET /v3/prices`、`GET /v3/apys/{intrinsic,rewards}`
 
-公共 labels CDN（`labelsBaseUrl`，由浏览器直接调用）：
+- `GET /v3/labels/products?chainId=`、`GET /v3/labels/vaults?chainId=`、`GET /v3/labels/entities` —— 策展标签（分页，limit ≤ 100）：市场分组、逐金库策展（策展 Earn 金库即 `vaultType = earn`）与策展方资料。它们取代了已停用的 `euler-labels` 仓库及其 `labels.euler.finance` CDN。
 
-- `GET /{chainId}/{products,entities,earn-vaults}.json` —— 市场分组、策展方与策展 Earn 金库
-
-经开发代理访问的内部 API（`baseUrl`，用于 labels 仓库中未发布的元数据）：
+经开发代理访问的内部 API（`baseUrl`，用于链/代币元数据）：
 
 - `GET /internal/euler-chains`、`GET /internal/token-list?chainId=`
 

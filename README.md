@@ -39,9 +39,8 @@ The example ships with public keyless RPCs, which are rate-limited and fine for 
 provider endpoints for anything heavier. All important settings live in `public/config.json`, loaded at runtime before
 the app renders (no rebuild needed to change them):
 
-- `eulerApi.v3BaseUrl` — the official public Euler v3 API (`https://v3.euler.finance`): CORS-open, no key required, called directly from the browser. Vault data, APYs, allocations, and prices come from here.
-- `eulerApi.labelsBaseUrl` — public `euler-labels` metadata CDN for products, entities, and the curated Earn vault list.
-- `eulerApi.labelsImagesBaseUrl` — raw public `euler-labels` assets for curator logos.
+- `eulerApi.v3BaseUrl` — the official public Euler v3 API (`https://v3.euler.finance`): CORS-open, no key required, called directly from the browser. Vault data, APYs, allocations, prices, and the curation labels (products, curators, curated Earn vaults) come from here.
+- `eulerApi.labelsImagesBaseUrl` — raw public `euler-labels` assets, only for legacy bare-file-name curator logos (v3 labels carry absolute logo URLs).
 - `eulerApi.baseUrl` — base for the remaining internal chain/token metadata endpoints; in dev it is `/euler-api`, a curl-based caching Vite proxy (see `vite.config.mts`).
 - `chains[]` — chain list with per-chain `rpcUrl` (Ankr endpoints); these feed both wagmi transports and direct JSON-RPC calls (`rpcCall` in `src/api/euler.ts`).
 - `walletConnectProjectId`, `defaultChainId`, `eulerApi.tokenImagesBaseUrl`.
@@ -58,12 +57,9 @@ Public v3 API (`v3BaseUrl`, direct from browser):
 - `GET /v3/earn/vaults/{chainId}/{address}/totals` — historical TVL/share-price/APY series
 - `GET /v3/evk/vaults?chainId=` — flat vault list (paged, limit ≤ 100)
 - `GET /v3/prices`, `GET /v3/apys/{intrinsic,rewards}`
+- `GET /v3/labels/products?chainId=`, `GET /v3/labels/vaults?chainId=`, `GET /v3/labels/entities` — curation labels (paged, limit ≤ 100): market grouping, per-vault curation (incl. the curated Earn vaults as `vaultType = earn`), and curator profiles. These replaced the retired `euler-labels` repository and its `labels.euler.finance` CDN.
 
-Public labels CDN (`labelsBaseUrl`, direct from browser):
-
-- `GET /{chainId}/{products,entities,earn-vaults}.json` — market grouping, curators, and curated Earn vaults
-
-Internal API via dev proxy (`baseUrl`, retained for metadata not published in the labels repository):
+Internal API via dev proxy (`baseUrl`, retained for chain/token metadata):
 
 - `GET /internal/euler-chains`, `GET /internal/token-list?chainId=`
 

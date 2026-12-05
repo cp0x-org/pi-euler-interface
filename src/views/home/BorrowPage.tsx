@@ -143,7 +143,8 @@ export default function BorrowPage() {
     for (const product of Object.values(productsQuery.data ?? {})) {
       if (product.notExplorable) continue;
       for (const address of product.vaults ?? []) {
-        if (!productVaultOverride(product, address)?.notExplorableLend) addresses.add(address);
+        const override = productVaultOverride(product, address);
+        if (!override?.notExplorableLend && !override?.notExplorableBorrow) addresses.add(address);
       }
     }
     return Array.from(addresses);
@@ -194,7 +195,9 @@ export default function BorrowPage() {
       const riskManagerSlug = productEntities(product)[0];
       for (const address of product.vaults ?? []) {
         const override = productVaultOverride(product, address);
-        if (!override?.notExplorableLend) memberships.set(address.toLowerCase(), { product, override, riskManagerSlug });
+        if (!override?.notExplorableLend && !override?.notExplorableBorrow) {
+          memberships.set(address.toLowerCase(), { product, override, riskManagerSlug });
+        }
       }
     }
 

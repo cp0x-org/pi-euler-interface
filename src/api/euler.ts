@@ -9,17 +9,21 @@ import {
   EulerIntrinsicApy,
   EulerPrice,
   EulerProducts,
+  EulerProductVaultOverride,
   EulerTokenList,
   EulerVaultRewards,
   EulerVaultsResponse,
+  V3EntityLabel,
+  V3ProductLabel,
   V3VaultDetail,
+  V3VaultLabel,
   V3VaultListItem
 } from 'types/euler';
 
 // Fetchers reproducing the data sources of the Euler app:
-// - v3.euler.finance — the official public API (CORS-open) for vault data, APYs, prices;
+// - v3.euler.finance — the official public API (CORS-open) for vault data, APYs, prices and,
+//   since the euler-labels repository/CDN were retired, the curation labels too (/v3/labels/*);
 //   called directly from the browser (v3BaseUrl in runtime config).
-// - labels.euler.finance — the public repository-backed metadata CDN.
 // - app.euler.finance internal endpoints — used only for chain/token metadata through
 //   the same-origin dev proxy (baseUrl = /euler-api).
 
@@ -31,28 +35,20 @@ function v3Base(): string {
   return getRuntimeConfig().eulerApi.v3BaseUrl;
 }
 
-function labelsBase(): string {
-  return getRuntimeConfig().eulerApi.labelsBaseUrl;
-}
-
 async function requestJson<T>(url: string, init?: RequestInit, missingValue?: T): Promise<T> {
   const res = await fetch(url, init);
   if (!res.ok) {
-    // The labels CDN returns 403 for paths that do not exist, while the upstream repository
-    // returns 404. A configured chain without optional labels is valid and simply has no
-    // curated products/entities yet; genuine server/network failures still propagate.
-    if (missingValue !== undefined && (res.status === 403 || res.status === 404)) return missingValue;
-    throw new Error(
-      `Euler API ${url.replace(apiBase(), '').replace(v3Base(), '').replace(labelsBase(), '')} failed: ${res.status} ${res.statusText}`
-    );
+    // A configured chain the labels service does not know (404 CHAIN_NOT_SUPPORTED) is valid and
+    // simply has no curated products yet; genuine server/network failures still propagate.
+    if (missingValue !== undefined && res.status === 404) return missingValue;
+    throw new Error(`Euler API ${url.replace(apiBase(), '').replace(v3Base(), '')} failed: ${res.status} ${res.statusText}`);
   }
   return res.json() as Promise<T>;
 }
 
 const getJson = <T>(path: string) => requestJson<T>(`${apiBase()}${path}`, { headers: { Accept: 'application/json' } });
-const getV3Json = <T>(path: string) => requestJson<T>(`${v3Base()}${path}`, { headers: { Accept: 'application/json' } });
-const getLabelsJson = <T>(path: string, missingValue?: T) =>
-  requestJson<T>(`${labelsBase()}${path}`, { headers: { Accept: 'application/json' } }, missingValue);
+const getV3Json = <T>(path: string, missingValue?: T) =>
+  requestJson<T>(`${v3Base()}${path}`, { headers: { Accept: 'application/json' } }, missingValue);
 const postV3Json = <T>(path: string, body: unknown) =>
   requestJson<T>(`${v3Base()}${path}`, {
     method: 'POST',
@@ -60,49 +56,148 @@ const postV3Json = <T>(path: string, body: unknown) =>
     body: JSON.stringify(body)
   });
 
-// Euler injects diagnostic keys (countryCode, isProxyOrVpn, ...) into label
-// payloads; keep only real record entries.
-function stripInjectedKeys<T extends object>(obj: Record<string, unknown>, isRecord: (v: unknown) => boolean): T {
-  return Object.fromEntries(Object.entries(obj).filter(([, v]) => isRecord(v))) as T;
-}
-
 // GET /api/internal/euler-chains
 export const fetchEulerChains = () => getJson<EulerChain[]>('/internal/euler-chains');
 
 // GET /api/internal/token-list?chainId=N
 export const fetchTokenList = (chainId: number) => getJson<EulerTokenList>(`/internal/token-list?chainId=${chainId}`);
 
-// GET {labelsBaseUrl}/{chainId}/products.json
-export const fetchProducts = async (chainId: number) => {
-  const raw = await getLabelsJson<Record<string, unknown>>(`/${chainId}/products.json`, {});
-  return stripInjectedKeys<EulerProducts>(raw, (v) => !!v && typeof v === 'object' && Array.isArray((v as { vaults?: unknown }).vaults));
+// ---- Curation labels: https://v3.euler.finance/v3/labels/* -----------------------------------
+// The euler-labels GitHub repository and its CDN (labels.euler.finance) were retired in late 2026;
+// the same curation now lives in the v3 API. Products no longer embed their vault list: the
+// vault → product link is the `productId` of each /v3/labels/vaults row, so the fetchers below
+// rebuild the product-keyed shape the pages were written against.
+
+interface V3LabelPage<T> {
+  data: T[];
+  meta: { total: number; offset: number; limit: number };
+}
+
+const LABELS_PAGE_SIZE = 100; // the endpoint cap; larger values are clamped
+
+// Walks every page of a /v3/labels/* list (the limit is capped at 100 rows per call).
+// `path` must already carry its query string (or end with `?`).
+async function fetchAllLabelRows<T>(path: string): Promise<T[]> {
+  const rows: T[] = [];
+  const separator = path.endsWith('?') ? '' : '&';
+  for (let offset = 0; ; offset += LABELS_PAGE_SIZE) {
+    const page = await getV3Json<V3LabelPage<T> | null>(`${path}${separator}limit=${LABELS_PAGE_SIZE}&offset=${offset}`, null);
+    if (!page) return rows; // chain not supported by the labels service — no curation yet
+    rows.push(...page.data);
+    if (page.data.length === 0 || rows.length >= page.meta.total) return rows;
+  }
+}
+
+// Several pages (and several react-query keys) need the same label rows at once — Lend, Borrow
+// and Explore all derive from the vault rows, Earn too, and entities are chain-agnostic. Share one
+// in-flight/recent fetch per key so a cold load does not repeat the paged walk per consumer.
+const LABELS_MEMO_TTL_MS = 60_000; // matches the react-query staleTime
+const labelsMemo = new Map<string, { ts: number; promise: Promise<unknown> }>();
+
+function memoizeLabels<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const hit = labelsMemo.get(key);
+  if (hit && Date.now() - hit.ts < LABELS_MEMO_TTL_MS) return hit.promise as Promise<T>;
+  const promise = load();
+  labelsMemo.set(key, { ts: Date.now(), promise });
+  promise.catch(() => {
+    if (labelsMemo.get(key)?.promise === promise) labelsMemo.delete(key);
+  });
+  return promise;
+}
+
+/** Drops the shared label memo (tests). */
+export function clearLabelsMemo() {
+  labelsMemo.clear();
+}
+
+// GET /v3/labels/vaults?chainId=N — every curated vault row on a chain (EVK, Earn, securitize).
+export const fetchVaultLabels = (chainId: number) =>
+  memoizeLabels(`vaults:${chainId}`, () => fetchAllLabelRows<V3VaultLabel>(`/v3/labels/vaults?chainId=${chainId}`));
+
+const orUndefined = <T>(value: T | null | undefined): T | undefined => (value == null ? undefined : value);
+
+// GET /v3/labels/products?chainId=N + /v3/labels/vaults?chainId=N → product-keyed markets with
+// their vault lists and per-vault overrides. Earn vaults carry no product and are left out.
+export const fetchProducts = async (chainId: number): Promise<EulerProducts> => {
+  const [productRows, vaultRows] = await Promise.all([
+    memoizeLabels(`products:${chainId}`, () => fetchAllLabelRows<V3ProductLabel>(`/v3/labels/products?chainId=${chainId}`)),
+    fetchVaultLabels(chainId)
+  ]);
+
+  const products: EulerProducts = {};
+  for (const row of productRows) {
+    products[row.id] = {
+      name: row.name,
+      description: row.description ?? '',
+      entity: [row.entityId, ...(row.coBrandEntityIds ?? [])].filter((id): id is string => !!id),
+      url: row.url ?? '',
+      vaults: [],
+      notExplorable: orUndefined(row.notExplorable),
+      deprecated: orUndefined(row.isDeprecated),
+      deprecationReason: orUndefined(row.deprecationReason)
+    };
+  }
+
+  for (const row of vaultRows) {
+    if (row.vaultType === 'earn' || !row.productId) continue;
+    const product = products[row.productId];
+    if (!product) continue;
+    if (product.vaults.some((address) => address.toLowerCase() === row.address.toLowerCase())) continue;
+    product.vaults.push(row.address);
+
+    const override: EulerProductVaultOverride = {
+      name: orUndefined(row.name),
+      description: orUndefined(row.description),
+      tags: row.tags && row.tags.length > 0 ? row.tags : undefined,
+      notExplorableLend: orUndefined(row.notExplorableLend),
+      notExplorableBorrow: orUndefined(row.notExplorableBorrow),
+      deprecated: orUndefined(row.isDeprecated),
+      deprecationReason: orUndefined(row.deprecationReason)
+    };
+    if (Object.values(override).some((value) => value !== undefined)) {
+      (product.vaultOverrides ??= {})[row.address] = override;
+    }
+  }
+
+  return products;
 };
 
-// GET {labelsBaseUrl}/{chainId}/entities.json
-export const fetchEntities = async (chainId: number) => {
-  const raw = await getLabelsJson<Record<string, unknown>>(`/${chainId}/entities.json`, {});
-  return stripInjectedKeys<EulerEntities>(raw, (v) => !!v && typeof v === 'object');
+// GET /v3/labels/entities — curator profiles keyed by id. Entities are chain-agnostic, so the
+// chainId only keeps the call sites (and their react-query keys) unchanged.
+export const fetchEntities = async (_chainId?: number): Promise<EulerEntities> => {
+  const rows = await memoizeLabels('entities', () => fetchAllLabelRows<V3EntityLabel>('/v3/labels/entities?'));
+  const entities: EulerEntities = {};
+  for (const row of rows) {
+    entities[row.id] = {
+      name: row.name,
+      logo: orUndefined(row.logo),
+      description: orUndefined(row.description),
+      url: orUndefined(row.url)
+    };
+  }
+  return entities;
 };
 
-// GET {labelsBaseUrl}/{chainId}/earn-vaults.json
-// The file is a set of vault addresses, but nothing upstream enforces that: a repeated (or
-// differently-cased) address would be requested twice, come back twice from the batch endpoint and
-// render as two Earn cards sharing one React key. Collapse duplicates here, keeping the first
-// entry's metadata, so every consumer sees one label per vault.
+// GET /v3/labels/vaults?chainId=N, rows with vaultType = earn — the curated Earn vault list.
+// Collapse repeated (or differently-cased) addresses so a vault never renders as two cards.
 export const fetchEarnVaultLabels = async (chainId: number): Promise<EulerEarnVaultLabel[]> => {
-  const raw = await getLabelsJson<unknown[]>(`/${chainId}/earn-vaults.json`, []);
+  const rows = await fetchVaultLabels(chainId);
 
   const labels = new Map<string, EulerEarnVaultLabel>();
-  for (const entry of raw) {
-    const label =
-      typeof entry === 'string'
-        ? { address: entry }
-        : entry && typeof entry === 'object' && typeof (entry as EulerEarnVaultLabel).address === 'string'
-          ? (entry as EulerEarnVaultLabel)
-          : undefined;
-    if (!label) continue;
-    const key = label.address.toLowerCase();
-    if (!labels.has(key)) labels.set(key, label);
+  for (const row of rows) {
+    if (row.vaultType !== 'earn' || typeof row.address !== 'string') continue;
+    const key = row.address.toLowerCase();
+    if (labels.has(key)) continue;
+    labels.set(key, {
+      address: row.address,
+      entityId: orUndefined(row.entityId ?? row.resolved?.entityId),
+      name: orUndefined(row.name ?? row.resolved?.name),
+      description: orUndefined(row.description ?? row.resolved?.description),
+      tags: row.tags ?? [],
+      deprecated: row.isDeprecated || row.resolved?.deprecated ? true : undefined,
+      deprecationReason: orUndefined(row.deprecationReason ?? row.resolved?.deprecationReason),
+      notExplorable: orUndefined(row.notExplorableLend)
+    });
   }
 
   return Array.from(labels.values());
@@ -155,12 +250,14 @@ export const fetchPrices = (chainId: number, assets: string[]) =>
   getV3Json<{ data: EulerPrice[] }>(`/v3/prices?chainId=${chainId}&assets=${encodeURIComponent(assets.join(','))}&limit=${assets.length}`);
 
 // GET https://v3.euler.finance/v3/apys/intrinsic?chainId=N&offset=0&limit=100
+// A chain the API does not serve (404 CHAIN_NOT_SUPPORTED, e.g. Polygon) simply has no APYs; a
+// configured-but-unsupported chain must not flag the whole network as failed on the list pages.
 export const fetchIntrinsicApys = (chainId: number, offset = 0, limit = 100) =>
-  getV3Json<{ data: EulerIntrinsicApy[] }>(`/v3/apys/intrinsic?chainId=${chainId}&offset=${offset}&limit=${limit}`);
+  getV3Json<{ data: EulerIntrinsicApy[] }>(`/v3/apys/intrinsic?chainId=${chainId}&offset=${offset}&limit=${limit}`, { data: [] });
 
 // GET https://v3.euler.finance/v3/apys/rewards?chainId=N&offset=0&limit=100
 export const fetchRewardApys = (chainId: number, offset = 0, limit = 100) =>
-  getV3Json<{ data: EulerVaultRewards[] }>(`/v3/apys/rewards?chainId=${chainId}&offset=${offset}&limit=${limit}`);
+  getV3Json<{ data: EulerVaultRewards[] }>(`/v3/apys/rewards?chainId=${chainId}&offset=${offset}&limit=${limit}`, { data: [] });
 
 // GET https://v3.euler.finance/v3/accounts/{address}/portfolio?chainId=N — the connected
 // account's holdings: borrow positions, Earn/Lend deposits and portfolio totals in one call.
@@ -194,8 +291,8 @@ export function tokenImageUrl(chainId: number, address: string): string {
   return `${getRuntimeConfig().eulerApi.tokenImagesBaseUrl}/${chainId}/${address}`;
 }
 
-// Entity logos are file names in entities.json. Binary assets use the raw public
-// euler-labels repository because some browsers reject CDN PNG responses via ORB.
+// v3 entities carry absolute logo URLs (v3 image service). Bare file names (legacy
+// euler-labels data) are resolved against the raw public euler-labels repository.
 export function entityLogoUrl(logo?: string): string | undefined {
   if (!logo) return undefined;
   if (/^https?:\/\//i.test(logo)) return logo;

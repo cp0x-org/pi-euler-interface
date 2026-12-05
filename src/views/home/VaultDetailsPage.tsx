@@ -48,7 +48,7 @@ import { CopyableAddress } from 'components/CopyableAddress';
 import { TokenIcon } from 'components/TokenIcon';
 import { useCopyToClipboard } from 'hooks/useCopyToClipboard';
 import useTranslate from 'hooks/useTranslate';
-import { EulerEarnTotalsPoint, EulerEarnVault, EulerEntity, V3VaultDetail } from 'types/euler';
+import { EulerEarnTotalsPoint, EulerEarnVault, EulerEarnVaultLabel, EulerEntity, V3VaultDetail } from 'types/euler';
 import { formatShortUSDS } from 'utils/formatters';
 import DepositTab from 'views/home/vault/Deposit';
 import WithdrawTab from 'views/home/vault/Withdraw';
@@ -95,7 +95,10 @@ function formatDuration(seconds: number | undefined, t: ReturnType<typeof useTra
   return t('vaultDetail.hours', '{count} hours', { count: Math.round(seconds / 3_600) });
 }
 
-function findCurator(vault: EulerEarnVault, entities: Record<string, EulerEntity>): EulerEntity | undefined {
+function findCurator(vault: EulerEarnVault, entities: Record<string, EulerEntity>, label?: EulerEarnVaultLabel): EulerEntity | undefined {
+  const labelled = label?.entityId ? entities[label.entityId] : undefined;
+  if (labelled) return labelled;
+
   const curatorAddress = vault.management?.curator.toLowerCase();
   const byAddress = Object.values(entities).find((entity) =>
     Object.values(entity.addresses ?? {}).some((address) => address.toLowerCase() === curatorAddress)
@@ -280,8 +283,8 @@ export default function VaultDetailsPage() {
     return map;
   }, [strategyVaultsQuery.data]);
 
-  const curator = vault ? findCurator(vault, entitiesQuery.data ?? {}) : undefined;
   const label = labelsQuery.data?.find((entry) => entry.address.toLowerCase() === vaultAddress.toLowerCase());
+  const curator = vault ? findCurator(vault, entitiesQuery.data ?? {}, label) : undefined;
   const totalAssets = vault ? rawAmount(vault.totalAssets, vault.asset.decimals) : 0;
   const assetPriceUsd = vault && totalAssets > 0 ? vault.totalSupplyUsd / totalAssets : 0;
   const tokenLogo = vault ? tokenImageUrl(chainId, vault.asset.address) : '';
