@@ -8,7 +8,7 @@ interface TokenIconProps extends BoxProps {
   avatarProps?: AvatarProps; // lets callers customise the Avatar
 }
 
-// Renders the token logo when logoUrl is given (e.g. token-images.euler.finance),
+// Renders the token logo when logoUrl is given (e.g. v3.euler.finance/v3/images/tokens),
 // otherwise a letter avatar from the token symbol.
 // The mark is decorative: every call site renders the token symbol as text right next to it, so
 // exposing the logo again would only duplicate that text in the accessibility tree.
