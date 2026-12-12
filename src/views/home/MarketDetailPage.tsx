@@ -1,6 +1,6 @@
 import { useParams, useSearchParams } from 'react-router-dom';
 import Box from '@mui/material/Box';
-import { Typography, Paper, Tooltip, IconButton, Stack, useTheme, Card, Divider } from '@mui/material';
+import { Typography, Paper, Tooltip, IconButton, Stack, Card, Divider } from '@mui/material';
 import Grid from '@mui/material/Grid';
 
 import { formatLLTV, formatShortUSDS } from '@/utils/formatters';
@@ -26,9 +26,10 @@ interface MockPosition {
   ltv: bigint; // 1e18-scaled
 }
 
+const positionMetricSx = { p: 2.5, bgcolor: 'var(--surface3)', boxShadow: 'none', height: '100%' };
+
 export default function MarketDetailPage() {
   const t = useTranslate();
-  const theme = useTheme();
 
   const { marketId } = useParams<{ marketId: string }>();
   const [searchParams] = useSearchParams();
@@ -120,27 +121,27 @@ export default function MarketDetailPage() {
                   />
                 )}
               </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 0.5 }}>
-                <Typography variant="h3" component="span" sx={{ display: 'inline' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', minWidth: 0, gap: 0.5 }}>
+                <Typography variant="h3" component="span" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                   {marketData.collateralAsset?.symbol || 'N/A'}
                 </Typography>
                 {marketData.collateralAsset?.address && (
                   <Tooltip title={copySuccessMsg || t('common.copyAddress', 'Copy address')} placement="top">
-                    <IconButton onClick={() => copyToClipboard(marketData.collateralAsset?.address || '')} sx={{ padding: '3px' }}>
-                      <ContentCopyIcon sx={{ fontSize: '16px', color: theme.palette.grey[500] }} />
+                    <IconButton onClick={() => copyToClipboard(marketData.collateralAsset?.address || '')} sx={{ padding: '3px', flexShrink: 0 }}>
+                      <ContentCopyIcon sx={{ fontSize: '16px', color: 'text.secondary' }} />
                     </IconButton>
                   </Tooltip>
                 )}
-                <Typography variant="h3" sx={{ display: 'inline', mx: 1, color: theme.palette.grey[500] }}>
+                <Typography variant="h3" sx={{ display: 'inline', mx: 1, color: 'text.secondary' }}>
                   /
                 </Typography>
-                <Typography variant="h3" component="span" sx={{ display: 'inline' }}>
+                <Typography variant="h3" component="span" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                   {marketData.loanAsset?.symbol || 'N/A'}
                 </Typography>
                 {marketData.loanAsset?.address && (
                   <Tooltip title={copySuccessMsg || t('common.copyAddress', 'Copy address')} placement="top">
-                    <IconButton onClick={() => copyToClipboard(marketData.loanAsset?.address || '')} sx={{ padding: '3px' }}>
-                      <ContentCopyIcon sx={{ fontSize: '16px', color: theme.palette.grey[500] }} />
+                    <IconButton onClick={() => copyToClipboard(marketData.loanAsset?.address || '')} sx={{ padding: '3px', flexShrink: 0 }}>
+                      <ContentCopyIcon sx={{ fontSize: '16px', color: 'text.secondary' }} />
                     </IconButton>
                   </Tooltip>
                 )}
@@ -154,7 +155,7 @@ export default function MarketDetailPage() {
               <Grid size={{ xs: 6, sm: 3 }}>
                 <Stack spacing={0.5}>
                   <Typography variant="h4">{`${((marketData.state?.utilization || 0) * 100).toFixed(2)}%`}</Typography>
-                  <Typography variant="body2" sx={{ color: theme.palette.grey[500] }}>
+                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                     {t('common.utilization', 'Utilization')}
                   </Typography>
                 </Stack>
@@ -162,7 +163,7 @@ export default function MarketDetailPage() {
               <Grid size={{ xs: 6, sm: 3 }}>
                 <Stack spacing={0.5}>
                   <Typography variant="h4">{marketData.state.sizeUsd ? formatShortUSDS(marketData.state.sizeUsd) : 'n/a'}</Typography>
-                  <Typography variant="body2" sx={{ color: theme.palette.grey[500] }}>
+                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                     {t('market.size', 'Market Size')}
                   </Typography>
                 </Stack>
@@ -172,7 +173,7 @@ export default function MarketDetailPage() {
                   <Typography variant="h4">
                     {marketData.state.totalLiquidityUsd ? formatShortUSDS(marketData.state.totalLiquidityUsd) : 'n/a'}
                   </Typography>
-                  <Typography variant="body2" sx={{ color: theme.palette.grey[500] }}>
+                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                     {t('common.liquidity', 'Liquidity')}
                   </Typography>
                 </Stack>
@@ -182,7 +183,7 @@ export default function MarketDetailPage() {
                   <Typography variant="h4">
                     {marketData.state.dailyNetBorrowApy ? `${(marketData.state.dailyNetBorrowApy * 100).toFixed(2)}%` : 'n/a'}
                   </Typography>
-                  <Typography variant="body2" sx={{ color: theme.palette.grey[500] }}>
+                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                     {t('market.borrowRate', 'Borrow Rate')}
                   </Typography>
                 </Stack>
@@ -207,37 +208,29 @@ export default function MarketDetailPage() {
 
         {/* Right: position summary, sticky */}
         <Grid size={{ xs: 12, md: 5 }}>
-          <Box sx={{ position: 'sticky', top: '24px' }}>
+          <Box sx={{ position: 'sticky', top: 'calc(var(--app-header-h, 64px) + 16px)' }}>
             {accrualPosition ? (
-              <Paper>
-                <Typography variant="h4" gutterBottom sx={{ marginBottom: '24px' }}>
+              <Paper sx={{ p: 3 }}>
+                <Typography variant="overline" component="h3" color="text.secondary" sx={{ mb: 2.5 }}>
                   {t('market.yourPosition', 'Your Position')}
                 </Typography>
                 <Grid container spacing={2}>
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <Card
-                      sx={{
-                        ...theme.applyStyles('dark', {
-                          bgcolor: 'background.default',
-                          border: 'none',
-                          borderRadius: '12px',
-                          padding: '20px'
-                        })
-                      }}
-                    >
+                  {/* Stack metrics from md up so before/after values fit. */}
+                  <Grid size={{ xs: 12, sm: 6, md: 12 }}>
+                    <Card sx={positionMetricSx}>
                       <Stack spacing={'20px'}>
-                        <Typography variant="h5" sx={{ fontWeight: 400, color: theme.palette.grey[500] }}>
+                        <Typography variant="h5" sx={{ fontWeight: 400, color: 'text.secondary' }}>
                           {t('market.loanOf', 'Loan ({symbol})', { symbol: marketData.loanAsset?.symbol ?? '' })}
                         </Typography>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <Typography variant="h3" sx={{ color: isChanged ? theme.palette.grey[500] : 'inherit' }}>
+                          <Typography variant="h3" sx={{ color: isChanged ? 'text.secondary' : 'inherit' }}>
                             {accrualPosition.borrowAssets
                               ? parseFloat(formatUnits(accrualPosition.borrowAssets, marketData.loanAsset?.decimals || 18)).toFixed(4)
                               : '0'}
                           </Typography>
                           {isChanged && futurePosition && (
                             <>
-                              <ArrowRightAlt style={{ color: theme.palette.grey[500] }} />
+                              <ArrowRightAlt sx={{ color: 'text.secondary' }} />
                               <Typography variant="h3">
                                 {futurePosition?.borrowAssets
                                   ? futurePosition?.borrowAssets <= 0
@@ -252,30 +245,21 @@ export default function MarketDetailPage() {
                     </Card>
                   </Grid>
 
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <Card
-                      sx={{
-                        ...theme.applyStyles('dark', {
-                          bgcolor: 'background.default',
-                          border: 'none',
-                          borderRadius: '12px',
-                          padding: '20px'
-                        })
-                      }}
-                    >
+                  <Grid size={{ xs: 12, sm: 6, md: 12 }}>
+                    <Card sx={positionMetricSx}>
                       <Stack spacing={'20px'}>
-                        <Typography variant="h5" sx={{ fontWeight: 400, color: theme.palette.grey[500] }}>
+                        <Typography variant="h5" sx={{ fontWeight: 400, color: 'text.secondary' }}>
                           {t('market.collateralOf', 'Collateral ({symbol})', { symbol: marketData.collateralAsset?.symbol ?? '' })}
                         </Typography>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <Typography variant="h3" sx={{ color: isChanged ? theme.palette.grey[500] : 'inherit' }}>
+                          <Typography variant="h3" sx={{ color: isChanged ? 'text.secondary' : 'inherit' }}>
                             {accrualPosition.collateral
                               ? parseFloat(formatUnits(accrualPosition.collateral, marketData.collateralAsset?.decimals || 18)).toFixed(4)
                               : '0'}
                           </Typography>
                           {isChanged && futurePosition && (
                             <>
-                              <ArrowRightAlt style={{ color: theme.palette.grey[500] }} />
+                              <ArrowRightAlt sx={{ color: 'text.secondary' }} />
                               <Typography variant="h3">
                                 {futurePosition?.collateral
                                   ? futurePosition?.collateral <= 0
@@ -292,28 +276,19 @@ export default function MarketDetailPage() {
                     </Card>
                   </Grid>
 
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <Card
-                      sx={{
-                        ...theme.applyStyles('dark', {
-                          bgcolor: 'background.default',
-                          border: 'none',
-                          borderRadius: '12px',
-                          padding: '20px'
-                        })
-                      }}
-                    >
+                  <Grid size={{ xs: 12, sm: 6, md: 12 }}>
+                    <Card sx={positionMetricSx}>
                       <Stack spacing={'20px'}>
-                        <Typography variant="h5" sx={{ fontWeight: 400, color: theme.palette.grey[500] }}>
+                        <Typography variant="h5" sx={{ fontWeight: 400, color: 'text.secondary' }}>
                           {t('market.ltvPercent', 'LTV (%)')}
                         </Typography>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <Typography variant="h3" sx={{ color: isChanged ? theme.palette.grey[500] : 'inherit' }}>
+                          <Typography variant="h3" sx={{ color: isChanged ? 'text.secondary' : 'inherit' }}>
                             {accrualPosition.ltv ? (parseFloat(formatUnits(accrualPosition?.ltv, 18)) * 100).toFixed(2) : '0'}
                           </Typography>
                           {isChanged && futurePosition && (
                             <>
-                              <ArrowRightAlt style={{ color: theme.palette.grey[500] }} />
+                              <ArrowRightAlt sx={{ color: 'text.secondary' }} />
                               <Typography variant="h3">
                                 {futurePosition?.ltv
                                   ? futurePosition?.ltv <= 0
@@ -328,19 +303,10 @@ export default function MarketDetailPage() {
                     </Card>
                   </Grid>
 
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <Card
-                      sx={{
-                        ...theme.applyStyles('dark', {
-                          bgcolor: 'background.default',
-                          border: 'none',
-                          borderRadius: '12px',
-                          padding: '20px'
-                        })
-                      }}
-                    >
+                  <Grid size={{ xs: 12, sm: 6, md: 12 }}>
+                    <Card sx={positionMetricSx}>
                       <Stack spacing={'20px'}>
-                        <Typography variant="h5" sx={{ fontWeight: 400, color: theme.palette.grey[500] }}>
+                        <Typography variant="h5" sx={{ fontWeight: 400, color: 'text.secondary' }}>
                           LLTV
                         </Typography>
                         <Typography variant="h3">
@@ -352,12 +318,12 @@ export default function MarketDetailPage() {
                 </Grid>
               </Paper>
             ) : (
-              <Paper>
-                <Typography variant="h4" gutterBottom sx={{ marginBottom: '16px' }}>
+              <Paper sx={{ p: 3 }}>
+                <Typography variant="overline" component="h3" color="text.secondary" sx={{ mb: 2 }}>
                   {t('market.yourPosition', 'Your Position')}
                 </Typography>
                 <Divider sx={{ mb: 2 }} />
-                <Typography variant="body1" sx={{ color: theme.palette.grey[500] }}>
+                <Typography variant="body1" sx={{ color: 'text.secondary' }}>
                   {t('market.noPosition', 'You have no open position in this market.')}
                 </Typography>
               </Paper>

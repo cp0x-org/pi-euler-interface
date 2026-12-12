@@ -104,18 +104,14 @@ export default function Snackbar() {
                   <Button
                     size="small"
                     onClick={handleClose}
-                    sx={{
-                      color: alert.color === 'success' || alert.color === 'warning' ? 'common.black' : 'common.white'
-                    }}
+                    sx={{ color: 'inherit' }}
                   >
                     UNDO
                   </Button>
                 )}
                 {close !== false && (
                   <IconButton
-                    sx={{
-                      color: alert.color === 'success' || alert.color === 'warning' ? 'common.black' : 'common.white'
-                    }}
+                    sx={{ color: 'inherit' }}
                     size="small"
                     aria-label="close"
                     onClick={handleClose}

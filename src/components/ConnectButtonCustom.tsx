@@ -1,22 +1,10 @@
 import { ConnectButton } from '@rainbow-me/rainbowkit';
-import { styled } from '@mui/material/styles';
-import Box from '@mui/material/Box';
 import { useAccount } from 'wagmi';
-import '@rainbow-me/rainbowkit/styles.css';
 
 import VisuallyHidden from 'components/VisuallyHidden';
 import { getRuntimeConfig } from '@/appconfig/runtime';
 import useTranslate from 'hooks/useTranslate';
 import { getChainName } from 'utils/chains';
-// Styled wrapper for the ConnectButton
-const StyledConnectButtonWrapper = styled(Box)(({ theme }) => ({
-  '& button': {
-    fontFamily: theme.typography.fontFamily,
-    fontWeight: 500,
-    borderRadius: `${theme.shape.borderRadius}px`,
-    transition: 'all 0.2s ease-in-out'
-  }
-}));
 
 interface ConnectButtonCustomProps {
   showBalance?: boolean;
@@ -50,17 +38,17 @@ function useWalletStatusText(): string {
       });
 }
 
-const ConnectButtonCustom = ({ showBalance = false, chainStatus = 'icon', accountStatus = 'full', label }: ConnectButtonCustomProps) => {
+const ConnectButtonCustom = ({ showBalance = false, chainStatus = 'icon', label }: ConnectButtonCustomProps) => {
   const t = useTranslate();
   const statusText = useWalletStatusText();
 
   return (
-    <StyledConnectButtonWrapper>
+    <>
       <VisuallyHidden role="status" aria-live="polite" aria-atomic>
         {statusText}
       </VisuallyHidden>
       <ConnectButton chainStatus={chainStatus} showBalance={showBalance} label={label ?? t('wallet.connect', 'Connect Wallet')} />
-    </StyledConnectButtonWrapper>
+    </>
   );
 };
 

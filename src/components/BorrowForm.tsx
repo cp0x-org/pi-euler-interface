@@ -303,7 +303,7 @@ export default function BorrowForm({
         }
       />
 
-      <Box sx={{ border: `1px solid ${theme.palette.divider}`, borderRadius: 1, padding: 2 }}>
+      <Box sx={{ bgcolor: 'var(--surface3)', borderRadius: 'var(--r-control)', padding: 2 }}>
         <Stack spacing={1.25}>
           <PreviewRow label={t('common.loanToValue', 'Loan-to-value')} value={`${(positionLtv * 100).toFixed(2)}%`} />
           <PreviewRow
@@ -406,9 +406,9 @@ function AmountField({
   const theme = useTheme();
   const t = useTranslate();
   return (
-    <Paper variant="outlined" sx={{ padding: 2, borderRadius: 1, borderColor: theme.palette.divider }}>
+    <Paper variant="outlined" sx={{ padding: 2, bgcolor: 'var(--surface3)', boxShadow: 'none' }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="text.secondary" sx={{ typography: 'overline', color: theme.palette.text.secondary }}>
           {label}
         </Typography>
         {helper && (
@@ -425,10 +425,33 @@ function AmountField({
           placeholder="0.00"
           disabled={disabled}
           inputProps={{ inputMode: 'decimal', 'aria-label': t('form.fieldAmountLabel', '{label} amount in {symbol}', { label, symbol }) }}
-          sx={{ '& input': { fontSize: 28, fontWeight: 500, padding: 0 } }}
+          sx={{
+            flex: '1 1 0%',
+            minWidth: 0,
+            containerType: 'inline-size',
+            borderRadius: 'var(--r-control)',
+            '&.Mui-focused': { outline: '2px solid var(--accent)', outlineOffset: 2 },
+            '&.Mui-disabled': { opacity: 0.45 },
+            '& input': {
+              fontSize: `clamp(16px, calc(100cqi / (${Math.max(value.length, 9)} * 0.62)), 24px)`,
+              fontWeight: 600,
+              letterSpacing: 'var(--t-amount-tracking)',
+              // Keep amounts readable when the browser lacks field-sizing.
+              width: '100%',
+              '@supports (field-sizing: content)': {
+                fieldSizing: 'content',
+                width: 'auto'
+              },
+              minWidth: '14ch',
+              maxWidth: '100%',
+              padding: 0,
+              '&::placeholder': { fontWeight: 400, color: 'var(--dim)', opacity: 1 },
+              '@container (max-width: 220px)': { minWidth: 'min(14ch, 100%)' }
+            }
+          }}
         />
-        <TokenIcon symbol={symbol} logoUrl={logoUrl} avatarProps={{ sx: { width: 24, height: 24, fontSize: 9 } }} />
-        <Typography variant="h4">{symbol}</Typography>
+        <TokenIcon symbol={symbol} logoUrl={logoUrl} avatarProps={{ sx: { width: 24, height: 24, fontSize: 9 } }} sx={{ flexShrink: 0 }} />
+        <Typography variant="h4" sx={{ minWidth: 0, maxWidth: '40%', overflowWrap: 'anywhere' }}>{symbol}</Typography>
       </Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Typography variant="body2" color="text.secondary">

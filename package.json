@@ -5,6 +5,7 @@
   "description": "Permissionless web interface for the Euler lending protocol by cp0x",
   "packageManager": "pnpm@10.6.2",
   "dependencies": {
+    "@cp0x/pi-ui": "file:vendor/pi-ui",
     "@emotion/cache": "11.14.0",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.0",

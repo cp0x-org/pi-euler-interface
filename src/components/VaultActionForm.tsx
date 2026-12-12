@@ -384,8 +384,8 @@ export default function VaultActionForm({
         <Typography variant="h3">{mode === 'supply' && supplyApy != null ? `${supplyApy.toFixed(2)}%` : ''}</Typography>
       </Box>
 
-      <Paper variant="outlined" sx={{ padding: 2, borderRadius: 1, borderColor: theme.palette.divider }}>
-        <Typography variant="body2" color="text.secondary">
+      <Paper variant="outlined" sx={{ padding: 2, bgcolor: 'var(--surface3)', boxShadow: 'none' }}>
+        <Typography variant="body2" color="text.secondary" sx={{ typography: 'overline', color: theme.palette.text.secondary }}>
           {t('form.amountLabel', '{action} amount', { action: actionVerb })}
         </Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginY: 1 }}>
@@ -406,10 +406,33 @@ export default function VaultActionForm({
                 action: actionVerb.toLowerCase()
               })
             }}
-            sx={{ '& input': { fontSize: 32, fontWeight: 500, padding: 0 } }}
+            sx={{
+              flex: '1 1 0%',
+              minWidth: 0,
+              containerType: 'inline-size',
+              borderRadius: 'var(--r-control)',
+              '&.Mui-focused': { outline: '2px solid var(--accent)', outlineOffset: 2 },
+              '&.Mui-disabled': { opacity: 0.45 },
+              '& input': {
+                fontSize: `clamp(16px, calc(100cqi / (${Math.max(amount.length, 9)} * 0.62)), 24px)`,
+                fontWeight: 600,
+                letterSpacing: 'var(--t-amount-tracking)',
+                // Keep amounts readable when the browser lacks field-sizing.
+                width: '100%',
+                '@supports (field-sizing: content)': {
+                  fieldSizing: 'content',
+                  width: 'auto'
+                },
+                minWidth: '14ch',
+                maxWidth: '100%',
+                padding: 0,
+                '&::placeholder': { fontWeight: 400, color: 'var(--dim)', opacity: 1 },
+                '@container (max-width: 220px)': { minWidth: 'min(14ch, 100%)' }
+              }
+            }}
           />
-          <TokenIcon symbol={asset.symbol} logoUrl={tokenLogoUrl} avatarProps={{ sx: { width: 24, height: 24, fontSize: 9 } }} />
-          <Typography variant="h4">{asset.symbol}</Typography>
+          <TokenIcon symbol={asset.symbol} logoUrl={tokenLogoUrl} avatarProps={{ sx: { width: 24, height: 24, fontSize: 9 } }} sx={{ flexShrink: 0 }} />
+          <Typography variant="h4" sx={{ minWidth: 0, maxWidth: '40%', overflowWrap: 'anywhere' }}>{asset.symbol}</Typography>
         </Box>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Typography color="text.secondary">
@@ -432,14 +455,14 @@ export default function VaultActionForm({
         </Box>
       </Paper>
 
-      <Box sx={{ borderTop: `1px solid ${theme.palette.divider}` }}>
+      <Box sx={{ bgcolor: 'var(--surface3)', borderRadius: 'var(--r-control)', px: 2, py: 0.5 }}>
         {mode === 'supply' && supplyApy != null && (
           <Box sx={{ display: 'flex', justifyContent: 'space-between', paddingY: 1.5 }}>
             <Typography color="text.secondary">{t('common.supplyApy', 'Supply APY')}</Typography>
             <Typography>{supplyApy.toFixed(2)}%</Typography>
           </Box>
         )}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', paddingY: 1.5, borderTop: `1px solid ${theme.palette.divider}` }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', paddingY: 1.5, gap: 2 }}>
           <Typography color="text.secondary">
             {mode === 'supply' ? t('form.sharesReceived', 'Vault shares received') : t('form.sharesBurned', 'Vault shares burned')}
           </Typography>
@@ -450,9 +473,8 @@ export default function VaultActionForm({
             sx={{
               display: 'flex',
               justifyContent: 'space-between',
-              gap: 1,
-              paddingY: 1.5,
-              borderTop: `1px solid ${theme.palette.divider}`
+              gap: 2,
+              paddingY: 1.5
             }}
           >
             <Typography color="text.secondary">{t('form.positionShareBalance', 'Position share balance')}</Typography>
@@ -465,7 +487,7 @@ export default function VaultActionForm({
           </Box>
         )}
         {mode === 'withdraw' && (
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', paddingY: 1.5, borderTop: `1px solid ${theme.palette.divider}` }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', paddingY: 1.5, gap: 2 }}>
             <Typography color="text.secondary">{t('form.shareBalance', 'Share balance')}</Typography>
             <Typography>{rawText(shareBalance, shareDecimals)}</Typography>
           </Box>

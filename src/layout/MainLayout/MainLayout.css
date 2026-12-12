@@ -1,0 +1,115 @@
+@media (max-width: 899px) {
+  .euler-shell > div > header {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 64px;
+    padding-block: 8px;
+  }
+
+  .euler-shell > div > header > :last-child {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
+  }
+}
+
+.MuiTableCell-head .MuiTableSortLabel-root {
+  color: var(--muted);
+}
+
+.MuiTableCell-head .MuiTableSortLabel-root .MuiTableSortLabel-icon {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.MuiTableCell-head .MuiTableSortLabel-root:hover,
+.MuiTableCell-head .MuiTableSortLabel-root:hover .MuiTableSortLabel-icon {
+  color: var(--ink2);
+}
+
+.MuiTableCell-head .MuiTableSortLabel-root.Mui-active,
+.MuiTableCell-head .MuiTableSortLabel-root.Mui-active .MuiTableSortLabel-icon {
+  color: var(--ink);
+}
+
+.MuiPagination-root .MuiPaginationItem-root {
+  color: var(--muted);
+  border-radius: var(--r-pill);
+}
+
+.MuiPagination-root .MuiPaginationItem-root.Mui-selected,
+.MuiPagination-root .MuiPaginationItem-root.Mui-selected:hover {
+  color: var(--ink);
+  background-color: var(--accent-bg);
+}
+
+.MuiTab-root.Mui-selected,
+.MuiTab-root.Mui-selected:hover,
+.MuiToggleButton-root.Mui-selected,
+.MuiToggleButton-root.Mui-selected:hover {
+  color: var(--ink);
+}
+
+.MuiCheckbox-root {
+  color: var(--muted);
+  border-radius: var(--r-control);
+}
+
+.MuiCheckbox-root.Mui-checked,
+.MuiCheckbox-root.Mui-checked:hover {
+  color: var(--ink);
+  background-color: var(--accent-bg);
+}
+
+.MuiCheckbox-root:not(.Mui-checked):hover {
+  background-color: var(--menu-hover);
+}
+
+.MuiButton-root.MuiButton-containedSecondary[aria-busy]:not(.Mui-disabled) {
+  color: var(--on-accent);
+  background-color: var(--accent);
+  box-shadow: var(--sh-button-accent);
+}
+
+.MuiButton-root.MuiButton-containedSecondary[aria-busy]:not(.Mui-disabled):hover {
+  background-color: var(--accent-pressed);
+}
+
+.MuiFormControlLabel-root .MuiFormControlLabel-label {
+  color: var(--muted);
+}
+
+.MuiFormControlLabel-root .MuiFormControlLabel-label.Mui-disabled {
+  opacity: 0.45;
+}
+
+:where(#main-content, .MuiDialog-root) .MuiAvatar-root.MuiAvatar-colorDefault {
+  color: var(--muted);
+  background-color: var(--surface3);
+}
+
+.MuiAvatar-root.MuiAvatar-rounded {
+  border-radius: var(--r-control);
+}
+
+.MuiAvatarGroup-root .MuiAvatar-root {
+  border: 0;
+}
+
+.MuiDivider-root {
+  border-color: var(--divider);
+}
+
+.MuiCircularProgress-root.MuiCircularProgress-colorPrimary {
+  color: var(--muted);
+}
+
+.MuiLinearProgress-root {
+  border-radius: var(--r-pill);
+  background-color: var(--ring-track);
+}
+
+.MuiLinearProgress-root .MuiLinearProgress-bar {
+  border-radius: inherit;
+  background-color: var(--muted);
+}

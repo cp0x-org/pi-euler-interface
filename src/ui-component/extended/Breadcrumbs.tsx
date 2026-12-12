@@ -2,7 +2,6 @@ import { CSSProperties, ReactElement, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
 // material-ui
-import { useTheme } from '@mui/material/styles';
 import Card from '@mui/material/Card';
 import Divider from '@mui/material/Divider';
 import Grid from '@mui/material/Grid';
@@ -11,7 +10,7 @@ import MuiBreadcrumbs from '@mui/material/Breadcrumbs';
 import Box from '@mui/material/Box';
 
 // project imports
-import { ThemeMode, ThemeDirection } from 'config';
+import { ThemeDirection } from 'config';
 import navigation from 'menu-items';
 import useConfig from 'hooks/useConfig';
 
@@ -84,7 +83,6 @@ export default function Breadcrumbs({
   sx,
   ...others
 }: Props) {
-  const theme = useTheme();
   const location = useLocation();
   const { themeDirection } = useConfig();
   const [main, setMain] = useState<NavItemType | undefined>();
@@ -95,12 +93,12 @@ export default function Breadcrumbs({
     marginTop: -2,
     width: '1rem',
     height: '1rem',
-    color: theme.palette.secondary.main
+    color: 'var(--muted)'
   };
 
   const linkSX = {
     display: 'flex',
-    color: 'grey.900',
+    color: 'text.secondary',
     textDecoration: 'none',
     alignContent: 'center',
     alignItems: 'center'
@@ -292,7 +290,7 @@ export default function Breadcrumbs({
           sx={
             card === false
               ? { mb: 3, bgcolor: 'transparent', ...sx }
-              : { mb: 3, bgcolor: theme.palette.mode === ThemeMode.DARK ? 'dark.main' : 'background.default', ...sx }
+              : { mb: 3, bgcolor: 'background.paper', ...sx }
           }
           {...others}
         >

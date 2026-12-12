@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Box, CircularProgress, Table, TableBody, TableCell, TableHead, TableRow, Tooltip, Typography, useTheme } from '@mui/material';
-import { alpha } from '@mui/material/styles';
+import { Box, CircularProgress, Table, TableBody, TableCell, TableHead, TableRow, Tooltip, Typography } from '@mui/material';
 import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
 
 import { tokenImageUrl } from '@/api/euler';
@@ -115,19 +114,33 @@ const sameRiskCategory = (collateral: NormalizedVault, liability: NormalizedVaul
   return groups.some((group) => group.some((token) => left.includes(token)) && group.some((token) => right.includes(token)));
 };
 
+const matrixScrollerSx = {
+  position: 'relative',
+  maxWidth: '100%',
+  overflow: 'auto',
+  overscrollBehavior: 'contain',
+  bgcolor: 'var(--surface1)',
+  borderRadius: 'var(--r-card)',
+  scrollbarWidth: 'thin',
+  scrollbarColor: 'var(--dim) var(--surface3)',
+  '& .MuiTableCell-root[role="button"]:focus-visible': { outline: '2px solid var(--accent)', outlineOffset: -2 }
+};
+
 const cellColor = (value: number, view: MatrixViewId, min: number, max: number) => {
   if (view === 'bltv' || view === 'lltv' || view === 'multiplier') {
     const percent = view === 'multiplier' ? (value > 1 ? (1 - 1 / value) * 100 : 0) : value;
     const position = Math.max(0, Math.min(100, percent)) / 100;
-    const alphaValue = 0.1 + position * 0.2;
-    const hue = position < 0.75 ? 145 - (position / 0.75) * 100 : 45 - ((position - 0.75) / 0.25) * 45;
-    return `hsla(${hue}, 72%, 45%, ${alphaValue})`;
+    const tone =
+      position < 0.75
+        ? `color-mix(in srgb, var(--green), var(--amber) ${(position / 0.75) * 100}%)`
+        : `color-mix(in srgb, var(--amber), var(--red) ${((position - 0.75) / 0.25) * 100}%)`;
+    return `color-mix(in srgb, ${tone} ${10 + position * 20}%, transparent)`;
   }
   if (view === 'net-apy' || view === 'roe') {
     if (min >= max || Math.abs(value) < 0.01) return 'transparent';
     const positive = value > 0;
     const scale = positive ? Math.min(value / (max || 1), 1) : Math.min(Math.abs(value) / (Math.abs(min) || 1), 1);
-    return positive ? `hsla(145, 70%, 45%, ${0.08 + scale * 0.22})` : `hsla(0, 75%, 48%, ${0.08 + scale * 0.22})`;
+    return `color-mix(in srgb, var(--${positive ? 'green' : 'red'}) ${8 + scale * 22}%, transparent)`;
   }
   return 'transparent';
 };
@@ -258,7 +271,6 @@ function AttributeMatrix({
   selectedHeader,
   onSelectHeader
 }: DiscoveryMatrixProps & { view: 'stats' | 'config' }) {
-  const theme = useTheme();
   const t = useTranslate();
   const [hovered, setHovered] = useState<{ vault: string; attribute: string } | null>(null);
   const vaults = [...market.vaults, ...market.externalVaults].sort((a, b) => {
@@ -269,22 +281,7 @@ function AttributeMatrix({
 
   return (
     <Box sx={{ px: 2, pb: 1.5, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
-      <Box
-        sx={{
-          position: 'relative',
-          maxWidth: '100%',
-          maxHeight: '60vh',
-          overflow: 'auto',
-          border: `1px solid ${theme.palette.divider}`,
-          borderRadius: 1,
-          overscrollBehavior: 'contain',
-          scrollbarWidth: 'thin',
-          scrollbarColor: `${theme.palette.grey[700]} transparent`,
-          '&::-webkit-scrollbar': { width: 8, height: 8 },
-          '&::-webkit-scrollbar-thumb': { bgcolor: 'grey.700', borderRadius: 1 },
-          '&::-webkit-scrollbar-track': { bgcolor: 'action.hover' }
-        }}
-      >
+      <Box sx={{ ...matrixScrollerSx, maxHeight: '60vh' }}>
         <Table stickyHeader size="small" sx={{ minWidth: 880, borderCollapse: 'separate' }}>
           <TableHead>
             <TableRow>
@@ -301,7 +298,7 @@ function AttributeMatrix({
                   align="center"
                   sx={{
                     whiteSpace: 'nowrap',
-                    bgcolor: hovered?.attribute === attribute ? alpha(theme.palette.common.white, 0.06) : 'background.paper'
+                    bgcolor: hovered?.attribute === attribute ? 'var(--menu-hover)' : 'background.paper'
                   }}
                 >
                   {t(`discovery.attribute.${attribute}`, attributeLabels[attribute])}
@@ -329,9 +326,9 @@ function AttributeMatrix({
                       whiteSpace: 'nowrap',
                       bgcolor:
                         selectedHeader?.axis === 'row' && selectedHeader.address === vault.address
-                          ? alpha(theme.palette.secondary.main, 0.14)
+                          ? 'var(--accent-bg)'
                           : rowHighlighted
-                            ? alpha(theme.palette.common.white, 0.06)
+                            ? 'var(--menu-hover)'
                             : 'background.paper',
                       color: isExternal ? 'text.disabled' : 'text.primary'
                     }}
@@ -354,7 +351,7 @@ function AttributeMatrix({
                         align="center"
                         onMouseEnter={() => setHovered({ vault: vault.address, attribute })}
                         onMouseLeave={() => setHovered(null)}
-                        sx={{ minWidth: 96, bgcolor: highlighted ? alpha(theme.palette.common.white, 0.06) : undefined }}
+                        sx={{ minWidth: 96, bgcolor: highlighted ? 'var(--menu-hover)' : undefined }}
                       >
                         <Tooltip title={value.hint || ''}>
                           <Box sx={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 0.75 }}>
@@ -402,7 +399,6 @@ function PairMatrix({
   onSelectCell,
   onSelectHeader
 }: DiscoveryMatrixProps) {
-  const theme = useTheme();
   const t = useTranslate();
   const [hovered, setHovered] = useState<MatrixSelection | null>(null);
   const isCorrelated = (collateralAddress: string, liabilityAddress: string) => {
@@ -414,22 +410,7 @@ function PairMatrix({
 
   return (
     <Box sx={{ px: 2, pb: 1.5, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
-      <Box
-        sx={{
-          position: 'relative',
-          maxWidth: '100%',
-          maxHeight: '50vh',
-          overflow: 'auto',
-          border: `1px solid ${theme.palette.divider}`,
-          borderRadius: 1,
-          overscrollBehavior: 'contain',
-          scrollbarWidth: 'thin',
-          scrollbarColor: `${theme.palette.grey[700]} transparent`,
-          '&::-webkit-scrollbar': { width: 8, height: 8 },
-          '&::-webkit-scrollbar-thumb': { bgcolor: 'grey.700', borderRadius: 1 },
-          '&::-webkit-scrollbar-track': { bgcolor: 'action.hover' }
-        }}
-      >
+      <Box sx={{ ...matrixScrollerSx, maxHeight: '50vh' }}>
         <Table stickyHeader size="small" sx={{ minWidth: Math.max(430, matrix.columns.length * 72 + 140), borderCollapse: 'separate' }}>
           <TableHead>
             <TableRow>
@@ -458,9 +439,9 @@ function PairMatrix({
                       cursor: 'pointer',
                       bgcolor:
                         selectedHeader?.axis === 'column' && selectedHeader.address === column.address
-                          ? alpha(theme.palette.secondary.main, 0.14)
+                          ? 'var(--accent-bg)'
                           : highlighted
-                            ? alpha(theme.palette.common.white, 0.06)
+                            ? 'var(--menu-hover)'
                             : 'background.paper'
                     }}
                   >
@@ -470,7 +451,9 @@ function PairMatrix({
                         logoUrl={tokenImageUrl(chainId, column.assetAddress)}
                         avatarProps={{ sx: { width: 18, height: 18, fontSize: 8 } }}
                       />
-                      <Typography variant="caption">{column.symbol}</Typography>
+                      <Typography variant="caption">
+                        <span style={{ textTransform: 'none' }}>{column.symbol}</span>
+                      </Typography>
                     </Box>
                   </TableCell>
                 );
@@ -497,9 +480,9 @@ function PairMatrix({
                       cursor: 'pointer',
                       bgcolor:
                         selectedHeader?.axis === 'row' && selectedHeader.address === row.address
-                          ? alpha(theme.palette.secondary.main, 0.14)
+                          ? 'var(--accent-bg)'
                           : rowHighlighted
-                            ? alpha(theme.palette.common.white, 0.06)
+                            ? 'var(--menu-hover)'
                             : 'background.paper',
                       color: row.category === 'borrowable' ? 'text.primary' : 'text.disabled'
                     }}
@@ -553,13 +536,13 @@ function PairMatrix({
                           minWidth: 68,
                           cursor: cell ? 'pointer' : 'default',
                           bgcolor: selected
-                            ? alpha(theme.palette.secondary.main, 0.2)
+                            ? 'var(--accent-bg)'
                             : highlighted
-                              ? alpha(theme.palette.common.white, 0.06)
+                              ? 'var(--menu-hover)'
                               : metric?.state === 'available'
                                 ? cellColor(metric.value, view, range.min, range.max)
                                 : row.address === column.address
-                                  ? alpha(theme.palette.common.white, 0.03)
+                                  ? 'var(--surface3)'
                                   : undefined,
                           transition: 'background-color 0.15s'
                         }}
@@ -567,7 +550,7 @@ function PairMatrix({
                         {cell && view === 'oracle' ? (
                           oracle ? (
                             <Tooltip title={oracleLabel}>
-                              <AccountTreeOutlinedIcon sx={{ fontSize: 18, color: 'secondary.main' }} />
+                              <AccountTreeOutlinedIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
                             </Tooltip>
                           ) : (
                             <Typography variant="caption" color="text.disabled">
@@ -580,7 +563,7 @@ function PairMatrix({
                             sx={{
                               whiteSpace: 'nowrap',
                               fontWeight: selected ? 700 : 400,
-                              color: selected ? 'secondary.main' : 'text.secondary'
+                              color: selected ? 'var(--ink)' : 'text.secondary'
                             }}
                           >
                             {view === 'lltv' && cell?.edge.isLiquidationLtvRamping && (

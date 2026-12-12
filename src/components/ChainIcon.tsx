@@ -83,7 +83,7 @@ export function ChainBadge({ chainId, size = 'small', variant = 'outlined', sx, 
   return (
     <Chip
       icon={<ChainIcon chainId={chainId} size={18} tooltip={false} />}
-      label={getChainName(chainId)}
+      label={<span style={{ textTransform: 'none' }}>{getChainName(chainId)}</span>}
       aria-label={t('common.networkNamed', 'Network {network}', { network: getChainName(chainId) })}
       size={size}
       variant={variant}

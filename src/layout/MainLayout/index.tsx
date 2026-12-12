@@ -1,96 +1,44 @@
-import { useEffect } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef, type MouseEvent } from 'react';
+import { Outlet, useHref, useLocation, useNavigate } from 'react-router-dom';
+import { AppShell } from '@cp0x/pi-ui';
 
-// material-ui
 import { styled, useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
-import AppBar from '@mui/material/AppBar';
 import Container from '@mui/material/Container';
-import Toolbar from '@mui/material/Toolbar';
 import Box from '@mui/material/Box';
+import Tabs from '@mui/material/Tabs';
+import Tab from '@mui/material/Tab';
 
-// project imports
-import Footer from './Footer';
-import Header from './Header';
-import MainContentStyled from './MainContentStyled';
+import { donate, footerLinks, socials } from './Footer';
+import { menuItems } from './Header/MenuItems';
+import ConnectButtonCustom from 'components/ConnectButtonCustom';
+import LanguageSwitcher from 'components/LanguageSwitcher';
 import Loader from 'ui-component/Loader';
 import Breadcrumbs from 'ui-component/extended/Breadcrumbs';
-
-import { MenuOrientation, ThemeMode } from 'config';
 import useConfig from 'hooks/useConfig';
-import { handlerDrawerOpen, useGetMenuMaster } from 'api/menu';
-import Tabs from '@mui/material/Tabs';
-import Tab, { TabProps } from '@mui/material/Tab';
-import MainCard from '../../ui-component/cards/MainCard';
 import useTranslate from 'hooks/useTranslate';
+import { handlerDrawerOpen, useGetMenuMaster } from 'api/menu';
+import './MainLayout.css';
 
-// ==============================|| MAIN LAYOUT ||============================== //
-
-// icon tab style
-const AntTabs = styled(Tabs)(({ theme }) => ({
-  background: theme.palette.mode === ThemeMode.DARK ? theme.palette.dark[800] : theme.palette.primary.light,
-  width: 'fit-content',
-  maxWidth: '100%',
-  borderBottom: 'none', // remove the border
-  '& .MuiTabs-flexContainer': {
-    border: '1px solid',
-    borderRadius: '12px',
-    borderColor: '#3F3F3F',
-    height: '61px'
-  },
-  '& .MuiTabs-scroller': {
-    borderBottom: 'none'
-  },
-  borderRadius: '12px',
-  boxShadow: 'none',
-  '& .MuiTabs-indicator': {
-    backgroundColor: theme.palette.secondary.main,
-    height: 0 // hide the active tab indicator
-  },
-  [theme.breakpoints.down('sm')]: {
-    width: '100%',
-    '& .MuiTabs-flexContainer': {
-      height: '48px'
-    }
-  }
-}));
-
-// style constant
-const AntTab = styled((props: TabProps) => <Tab disableRipple {...props} />)(({ theme }) => ({
+const SectionTab = styled(Tab)({
+  fontSize: 'var(--t-nav-size)',
+  fontWeight: 600,
+  whiteSpace: 'nowrap',
   textTransform: 'none',
   minWidth: 0,
-  fontWeight: theme.typography.fontWeightRegular,
-  fontFamily: 'Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif',
-  // fontWeight: 500, // Medium
-  fontSize: '16px',
-  color: theme.palette.grey[100],
-  '&.MuiTab-root': {
-    borderRight: '1px solid #3F3F3F',
-    borderColor: '#3F3F3F',
-    minWidth: '125px'
+  maxWidth: 'none',
+  paddingInline: 'clamp(12px, 3vw, 24px)',
+  color: 'var(--muted)',
+  '@media (max-width: 599.95px)': {
+    fontSize: 'var(--t-body-size)',
+    paddingInline: 'clamp(8px, 2.5vw, 24px)'
   },
-  '&:hover': {
-    color: theme.palette.grey[500],
-    opacity: 1
-  },
-  '&.Mui-selected': {
-    color: theme.palette.background.default,
-    backgroundColor: theme.palette.secondary.main,
-    fontWeight: theme.typography.fontWeightMedium
-  },
-  '&.Mui-focusVisible': {
-    backgroundColor: theme.palette.secondary.main
-  },
-  [theme.breakpoints.down('sm')]: {
-    fontSize: '12px',
-    padding: '8px 4px',
-    '&.MuiTab-root': {
-      flex: 1,
-      minWidth: 0
-    }
+  '&.Mui-selected, &.Mui-selected:hover': {
+    color: 'var(--ink)',
+    backgroundColor: 'var(--accent-bg)'
   }
-}));
-// The routed content region; the section tabs point at it via aria-controls.
+});
+
 const MAIN_CONTENT_ID = 'main-content';
 
 export default function MainLayout() {
@@ -98,9 +46,9 @@ export default function MainLayout() {
   const t = useTranslate();
   const downMD = useMediaQuery(theme.breakpoints.down('md'));
 
-  const { borderRadius, container, miniDrawer, menuOrientation } = useConfig();
-  const { menuMaster, menuMasterLoading } = useGetMenuMaster();
-  const drawerOpen = menuMaster?.isDashboardDrawerOpened;
+  const { miniDrawer } = useConfig();
+  const { menuMasterLoading } = useGetMenuMaster();
+  const shellRef = useRef<HTMLDivElement>(null);
 
   const tabs = [
     { label: t('nav.portfolio', 'Portfolio'), path: 'portfolio', iconPosition: 'top' },
@@ -112,7 +60,43 @@ export default function MainLayout() {
 
   const navigate = useNavigate();
   const location = useLocation();
+  const homeHref = useHref('/');
   const currentTabIndex = tabs.findIndex((tab) => location.pathname.includes(tab.path));
+
+  // Keep the app open when users follow external shell links.
+  const nav = menuItems.map(({ titleId, title, href }) => ({
+    label: t(titleId, title),
+    href: href === '/' ? homeHref : href,
+    newTab: /^https?:/.test(href)
+  }));
+  const localizedFooterLinks = footerLinks.map(({ href, label, labelId }) => ({
+    href,
+    label: labelId === undefined ? label : t(labelId, label),
+    newTab: /^https?:/.test(href)
+  }));
+  const socialLinks = socials.map(({ labelId, label, ...social }) => ({ ...social, label: t(labelId, label) }));
+
+  const handleShellClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (!(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>('a[href]');
+    const header = link?.closest('header');
+    if (!link || header?.parentElement?.parentElement !== event.currentTarget) return;
+
+    if (
+      link.getAttribute('href') !== homeHref ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    navigate('/');
+  };
 
   useEffect(() => {
     window.history.scrollRestoration = 'manual';
@@ -130,69 +114,87 @@ export default function MainLayout() {
     downMD && handlerDrawerOpen(false);
   }, [downMD]);
 
-  const isHorizontal = menuOrientation === MenuOrientation.HORIZONTAL && !downMD;
+  useLayoutEffect(() => {
+    if (menuMasterLoading) return;
+    const header = shellRef.current?.querySelector<HTMLElement>(':scope > div > header');
+    if (!header) return;
+
+    const rootStyle = document.documentElement.style;
+    const updateHeaderHeight = () => rootStyle.setProperty('--app-header-h', `${header.offsetHeight}px`);
+    updateHeaderHeight();
+
+    const resizeObserver = new ResizeObserver(updateHeaderHeight);
+    resizeObserver.observe(header, { box: 'border-box' });
+
+    return () => {
+      resizeObserver.disconnect();
+      rootStyle.removeProperty('--app-header-h');
+    };
+  }, [menuMasterLoading]);
 
   if (menuMasterLoading) return <Loader />;
 
   return (
-    <Box sx={{ display: 'flex' }}>
-      {/* header */}
-      <AppBar enableColorOnDark position="fixed" color="inherit" elevation={0} sx={{ bgcolor: 'background.default' }}>
-        <Toolbar sx={{ p: isHorizontal ? 1.25 : 2 }}>
-          <Header />
-        </Toolbar>
-      </AppBar>
-
-      {/* main content */}
-      <MainContentStyled {...{ borderRadius, menuOrientation, open: drawerOpen, marginTop: 80 }}>
-        <Container
-          maxWidth={'lg'}
-          sx={{
-            ...(!container && { px: { xs: 0 } }),
-            minHeight: 'calc(100vh - 228px)',
-            display: 'flex',
-            flexDirection: 'column'
-          }}
-        >
-          {/* breadcrumb */}
-          <Breadcrumbs />
-          {/*<Outlet />*/}
-
-          {/*<MainCard>*/}
-          <MainCard>
-            {/* Section switcher: wrapped in a real <nav> landmark so the sections of the app are
-                discoverable, while MUI keeps the tab roles/selected state for the active section. */}
-            <Box component="nav" aria-label={t('nav.sections', 'App sections')}>
-              <AntTabs value={currentTabIndex === -1 ? false : currentTabIndex} centered>
-                {tabs.map((tab, index) => (
-                  <AntTab
-                    wrapped={true}
-                    key={tab.path}
-                    label={tab.label}
-                    aria-label={t('nav.sectionLabel', '{section} section', { section: tab.label })}
-                    aria-controls={MAIN_CONTENT_ID}
-                    onClick={() => {
-                      const tabPath = `/${tab.path}`;
-                      // click on the already-active tab
-                      if (currentTabIndex === index) {
-                        navigate(tabPath, { replace: true, state: { refresh: Date.now() } });
-                      } else {
-                        navigate(tabPath);
-                      }
-                    }}
-                  />
-                ))}
-              </AntTabs>
-            </Box>
-            <Box component="main" id={MAIN_CONTENT_ID} sx={{ pt: 3 }}>
-              <Outlet />
-            </Box>
-          </MainCard>
-          {/*</MainCard>*/}
+    <div ref={shellRef} className="euler-shell" onClick={handleShellClick}>
+      <AppShell
+        product="Euler"
+        homeHref={homeHref}
+        nav={nav}
+        labels={{
+          menu: t('site.openMenu', 'Open site menu'),
+          closeMenu: t('site.closeMenu', 'Close site menu'),
+          nav: t('site.linksLabel', 'cp0x site links'),
+          copied: t('common.copied', 'Copied'),
+          copyFailed: t('common.addressCopyFailed', 'Failed to copy address'),
+          copyAddress: (label) => t('common.copyLabelAddress', 'Copy {label} address', { label })
+        }}
+        actions={
+          <>
+            <LanguageSwitcher />
+            <ConnectButtonCustom chainStatus="icon" />
+          </>
+        }
+        donate={donate}
+        socials={socialLinks}
+        footerLinks={localizedFooterLinks}
+      >
+        <Container data-ui="page" maxWidth="lg" sx={{ pt: 2, pb: 4 }}>
+          <Breadcrumbs card={false} sx={{ boxShadow: 'none' }} />
+          <Box component="nav" aria-label={t('nav.sections', 'App sections')}>
+            <Tabs
+              value={currentTabIndex === -1 ? false : currentTabIndex}
+              centered
+              sx={{
+                width: 'fit-content',
+                maxWidth: '100%',
+                mx: 'auto',
+                // Wrap the tabs so every section stays visible at larger text sizes.
+                '& .MuiTabs-list': { flexWrap: 'wrap', justifyContent: 'center' }
+              }}
+            >
+              {tabs.map((tab, index) => (
+                <SectionTab
+                  key={tab.path}
+                  label={tab.label}
+                  aria-label={t('nav.sectionLabel', '{section} section', { section: tab.label })}
+                  aria-controls={MAIN_CONTENT_ID}
+                  onClick={() => {
+                    const tabPath = `/${tab.path}`;
+                    if (currentTabIndex === index) {
+                      navigate(tabPath, { replace: true, state: { refresh: Date.now() } });
+                    } else {
+                      navigate(tabPath);
+                    }
+                  }}
+                />
+              ))}
+            </Tabs>
+          </Box>
+          <Box id={MAIN_CONTENT_ID} sx={{ pt: 3 }}>
+            <Outlet />
+          </Box>
         </Container>
-        {/* footer */}
-        <Footer />
-      </MainContentStyled>
-    </Box>
+      </AppShell>
+    </div>
   );
 }

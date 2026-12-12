@@ -20,6 +20,7 @@ import {
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import { FormattedMessage } from 'react-intl';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import { Address, Hex, decodeFunctionResult, encodeFunctionData, formatUnits, isAddress, type TransactionReceipt } from 'viem';
@@ -264,7 +265,7 @@ function PositionManage({
 
   if (!valid)
     return (
-      <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}` }}>
+      <Paper sx={{ padding: 3 }}>
         <Typography color="error">{t('position.invalidPair', 'Invalid position address pair.')}</Typography>
         <Button sx={{ marginTop: 2 }} startIcon={<ArrowBackIcon />} onClick={() => navigate(portfolioHref)}>
           {t('position.back', 'Back to Portfolio')}
@@ -286,7 +287,7 @@ function PositionManage({
     );
   if (vaultsQuery.error || !borrowVault || !collateralConfig)
     return (
-      <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}` }}>
+      <Paper sx={{ padding: 3 }}>
         {repaymentNotice}
         <Typography color="error">
           {t('position.collateralNotAccepted', 'This collateral is not accepted by the selected market.')}
@@ -315,7 +316,7 @@ function PositionManage({
             logoUrl={collateralAssetAddress ? tokenImageUrl(chainId, collateralAssetAddress) : ''}
             avatarProps={{ sx: { width: 40, height: 40, fontSize: 12 } }}
           />
-          <ArrowForwardIcon sx={{ fontSize: 18, color: theme.palette.grey[500], mx: 0.5 }} />
+          <ArrowForwardIcon sx={{ fontSize: 18, color: 'text.secondary', mx: 0.5 }} />
           <TokenIcon
             symbol={borrowVault.asset.symbol}
             logoUrl={tokenImageUrl(chainId, borrowVault.asset.address)}
@@ -323,11 +324,11 @@ function PositionManage({
           />
         </Box>
         <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography variant="h2" sx={{ lineHeight: 1.1 }}>
+          <Typography variant="h2" sx={{ lineHeight: 1.1, minWidth: 0, overflowWrap: 'anywhere' }}>
             {collateralSymbol} → {borrowVault.asset.symbol}
           </Typography>
           {!isOther && (
-            <Typography variant="body2" sx={{ color: theme.palette.grey[500] }} noWrap>
+            <Typography variant="body2" sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }}>
               {t('position.subtitle', 'Manage your {borrow} position against {collateral}', {
                 borrow: borrowVault.asset.symbol,
                 collateral: collateralSymbol
@@ -342,11 +343,17 @@ function PositionManage({
         {/* Info column */}
         <Grid size={{ xs: 12, md: 7 }} sx={{ order: { xs: 2, md: 1 } }}>
           <Stack spacing={2}>
-            <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}`, borderRadius: 1 }}>
-              <Typography variant="h3" sx={{ marginBottom: 2 }}>
-                {isOther
-                  ? t('position.viewedTitle', 'Position of {address}', { address: shortenAddress(account) })
-                  : t('position.yourPosition', 'Your position')}
+            <Paper sx={{ padding: 3 }}>
+              <Typography variant="overline" component="h3" color="text.secondary" sx={{ mb: 2 }}>
+                {isOther ? (
+                  <FormattedMessage
+                    id="position.viewedTitle"
+                    defaultMessage="Position of {address}"
+                    values={{ address: <span style={{ textTransform: 'none' }}>{shortenAddress(account)}</span> }}
+                  />
+                ) : (
+                  t('position.yourPosition', 'Your position')
+                )}
               </Typography>
               {position ? (
                 <Grid container spacing={2.5}>
@@ -400,7 +407,7 @@ function PositionManage({
                   </Overview>
                   <Overview label={t('position.currentLtv', 'Current LTV')}>
                     {currentLtv.toFixed(2)}%{' '}
-                    <Typography component="span" variant="body2" sx={{ color: theme.palette.grey[500] }}>
+                    <Typography component="span" variant="body2" sx={{ color: 'text.secondary' }}>
                       {t('position.liqSuffix', '/ liq {value}%', { value: (liquidationLtv * 100).toFixed(0) })}
                     </Typography>
                   </Overview>
@@ -437,8 +444,8 @@ function PositionManage({
               )}
             </Paper>
 
-            <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}`, borderRadius: 1 }}>
-              <Typography variant="h3" sx={{ marginBottom: 2 }}>
+            <Paper sx={{ padding: 3 }}>
+              <Typography variant="overline" component="h3" color="text.secondary" sx={{ mb: 2 }}>
                 {t('common.marketParameters', 'Market parameters')}
               </Typography>
               <Stack spacing={1.5}>
@@ -466,8 +473,8 @@ function PositionManage({
               </Stack>
             </Paper>
 
-            <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}`, borderRadius: 1 }}>
-              <Typography variant="h3" sx={{ marginBottom: 2 }}>
+            <Paper sx={{ padding: 3 }}>
+              <Typography variant="overline" component="h3" color="text.secondary" sx={{ mb: 2 }}>
                 {t('common.addresses', 'Addresses')}
               </Typography>
               <Stack spacing={1.25}>
@@ -486,8 +493,8 @@ function PositionManage({
         </Grid>
 
         {/* Action column */}
-        <Grid size={{ xs: 12, md: 5 }} sx={{ order: { xs: 1, md: 2 }, position: { md: 'sticky' }, top: { md: 96 } }}>
-          <Paper sx={{ border: `1px solid ${theme.palette.divider}`, borderRadius: 1, overflow: 'hidden' }}>
+        <Grid size={{ xs: 12, md: 5 }} sx={{ order: { xs: 1, md: 2 }, position: { md: 'sticky' }, top: { md: 'calc(var(--app-header-h, 64px) + 16px)' } }}>
+          <Paper sx={{ overflow: 'hidden' }}>
             <Tabs
               value={tab}
               onChange={(_, value: number) => {
@@ -498,7 +505,7 @@ function PositionManage({
               }}
               variant="fullWidth"
               aria-label={t('position.actionsLabel', 'Position actions')}
-              sx={{ borderBottom: `1px solid ${theme.palette.divider}` }}
+              sx={{ p: 0.5, '& .MuiTab-root': { minWidth: 0, px: { xs: 0.75, sm: 1.5 } } }}
             >
               <Tab label={t('common.repay', 'Repay')} aria-label={t('position.tab.repay', 'Repay debt')} />
               <Tab
@@ -649,14 +656,13 @@ function Overview({
 }
 
 function Row({ label, value, hint, valueColor }: { label: string; value: string; hint?: string; valueColor?: string }) {
-  const theme = useTheme();
   return (
     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
         <Typography color="text.secondary">{label}</Typography>
         {hint && (
           <Tooltip title={hint} arrow>
-            <InfoOutlinedIcon sx={{ fontSize: 14, color: theme.palette.grey[600] }} />
+            <InfoOutlinedIcon sx={{ fontSize: 14, color: 'text.secondary' }} />
           </Tooltip>
         )}
       </Box>
@@ -669,14 +675,15 @@ function AddressRow({ label, address, onCopy }: { label: string; address: string
   const t = useTranslate();
 
   return (
-    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
-      <Typography color="text.secondary">{label}</Typography>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-        <Typography title={address}>{shortAddress(address)}</Typography>
+    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+      <Typography color="text.secondary" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>{label}</Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', minWidth: 0, gap: 0.5 }}>
+        <Typography title={address} sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>{shortAddress(address)}</Typography>
         <IconButton
           size="small"
           onClick={() => onCopy(address)}
           aria-label={t('common.copyLabelAddress', 'Copy {label} address', { label })}
+          sx={{ flexShrink: 0 }}
         >
           <ContentCopyIcon sx={{ fontSize: 15 }} />
         </IconButton>

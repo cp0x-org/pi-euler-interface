@@ -16,7 +16,6 @@ import {
   Typography,
   useTheme
 } from '@mui/material';
-import { alpha } from '@mui/material/styles';
 import GridViewOutlinedIcon from '@mui/icons-material/GridViewOutlined';
 import HubOutlinedIcon from '@mui/icons-material/HubOutlined';
 import LinkOutlinedIcon from '@mui/icons-material/LinkOutlined';
@@ -240,12 +239,7 @@ export default function ExploreMarketExperience({
               minHeight: 34,
               px: 1.25,
               py: 0.5,
-              textTransform: 'none',
-              borderColor: 'divider',
-              '&.Mui-selected': {
-                bgcolor: alpha(theme.palette.secondary.main, 0.15),
-                color: 'secondary.main'
-              }
+              textTransform: 'none'
             }
           }}
         >
@@ -265,7 +259,13 @@ export default function ExploreMarketExperience({
             value={matrixView}
             onChange={(event) => selectMatrixView(event.target.value as MatrixViewId)}
             inputProps={{ 'aria-label': t('discovery.matrixMetric', 'Matrix metric') }}
-            sx={{ minWidth: 150, height: 34, borderRadius: 99, '& .MuiSelect-select': { py: 0.75, fontSize: 13 } }}
+            sx={{
+              minWidth: 150,
+              height: 34,
+              bgcolor: 'var(--surface2)',
+              boxShadow: 'var(--sh-button)',
+              '& .MuiSelect-select': { py: 0.75, fontSize: 'var(--t-small-size)' }
+            }}
           >
             {MATRIX_VIEW_OPTIONS.map((option) => (
               <MenuItem key={option.id} value={option.id}>
@@ -408,15 +408,8 @@ function SelectionResults({
   const borrowPairs = resolved.borrowPairs;
 
   return (
-    <Box onClick={(event) => event.stopPropagation()} sx={{ borderTop: '1px solid', borderColor: 'divider', px: 2, py: 1.5 }}>
-      <Paper
-        variant="outlined"
-        sx={{
-          p: 1.5,
-          borderColor: (theme) => alpha(theme.palette.secondary.main, 0.28),
-          bgcolor: (theme) => alpha(theme.palette.secondary.main, 0.035)
-        }}
-      >
+    <Box onClick={(event) => event.stopPropagation()} sx={{ px: 2, py: 1.5 }}>
+      <Paper sx={{ p: 1.5, bgcolor: 'var(--surface3)', boxShadow: 'none' }}>
         {mode === 'matrix' && matrixView === 'oracle' && cell && (
           <Box sx={{ mb: 1.5 }}>
             <Typography variant="subtitle2">{t('discovery.oracleRoute', 'Oracle route')}</Typography>
@@ -431,7 +424,7 @@ function SelectionResults({
         <Stack spacing={1.5}>
           {lendVault && (
             <Box>
-              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.75 }}>
+              <Typography variant="overline" color="text.secondary" sx={{ display: 'block', mb: 0.75 }}>
                 {t('nav.lend', 'Lend')}
               </Typography>
               <ResultRow
@@ -444,7 +437,7 @@ function SelectionResults({
           )}
           {borrowPairs.length > 0 && (
             <Box>
-              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.75 }}>
+              <Typography variant="overline" color="text.secondary" sx={{ display: 'block', mb: 0.75 }}>
                 {t('common.borrow', 'Borrow')}
               </Typography>
               <Stack spacing={0.75}>
@@ -501,13 +494,11 @@ function ResultRow({
       onClick={onClick}
       sx={{
         justifyContent: 'flex-start',
-        border: '1px solid',
-        borderColor: 'divider',
-        borderRadius: 1,
+        bgcolor: 'var(--surface2)',
         px: 1.25,
         py: 0.8,
         textTransform: 'none',
-        '&:hover': { borderColor: 'secondary.main', bgcolor: 'action.hover' }
+        '&:hover': { bgcolor: 'var(--menu-hover)' }
       }}
     >
       <TokenIcon
@@ -519,7 +510,7 @@ function ResultRow({
         {label}
       </Typography>
       {trailing && <Chip size="small" variant="outlined" label={trailing} sx={{ ml: 'auto' }} />}
-      <ArrowForwardIcon sx={{ ml: trailing ? 1 : 'auto', fontSize: 16, color: 'secondary.main' }} />
+      <ArrowForwardIcon sx={{ ml: trailing ? 1 : 'auto', fontSize: 16, color: 'text.secondary' }} />
     </Button>
   );
 }

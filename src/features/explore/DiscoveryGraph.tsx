@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Box, Typography, useTheme } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 
 import { tokenImageUrl } from '@/api/euler';
 import useTranslate from 'hooks/useTranslate';
@@ -14,7 +14,6 @@ interface DiscoveryGraphProps {
 }
 
 export function DiscoveryGraph({ chainId, diagram, selectedAddress, onSelect }: DiscoveryGraphProps) {
-  const theme = useTheme();
   const t = useTranslate();
   // Several graphs can be mounted at once and share vault addresses, so clip
   // ids must be unique per instance to avoid cross-graph url(#...) collisions.
@@ -48,7 +47,7 @@ export function DiscoveryGraph({ chainId, diagram, selectedAddress, onSelect }: 
                   y1={edge.from.y}
                   x2={edge.to.x}
                   y2={edge.to.y}
-                  stroke={theme.palette.grey[300]}
+                  stroke="var(--dim)"
                   strokeWidth={1.25}
                   strokeLinecap="round"
                   opacity={selectedAddress ? 0.2 : 0.9}
@@ -68,12 +67,12 @@ export function DiscoveryGraph({ chainId, diagram, selectedAddress, onSelect }: 
                         y1={from.y}
                         x2={arrow.lineX2}
                         y2={arrow.lineY2}
-                        stroke={theme.palette.secondary.main}
+                        stroke="var(--accent)"
                         strokeWidth={0.8}
                         strokeLinecap="round"
                         opacity={0.95}
                       />
-                      <polygon points={arrow.triangle} fill={theme.palette.secondary.main} opacity={0.95} />
+                      <polygon points={arrow.triangle} fill="var(--accent)" opacity={0.95} />
                     </g>
                   );
                 })}
@@ -97,7 +96,7 @@ export function DiscoveryGraph({ chainId, diagram, selectedAddress, onSelect }: 
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') onSelect(node.address);
                 }}
-                opacity={isNodeHighlighted(node.address) ? 1 : 0.25}
+                opacity={isNodeHighlighted(node.address) ? 1 : 0.45}
                 style={{ cursor: 'pointer', transition: 'opacity 0.2s' }}
               >
                 <circle cx={node.x} cy={node.y} r={enlarged.nodeRadius + 6} fill="transparent" pointerEvents="all" />
@@ -109,16 +108,16 @@ export function DiscoveryGraph({ chainId, diagram, selectedAddress, onSelect }: 
                   cy={node.y}
                   r={selected ? enlarged.nodeRadius + 1 : enlarged.nodeRadius}
                   pointerEvents="none"
-                  fill={theme.palette.background.paper}
-                  stroke={selected ? theme.palette.secondary.main : theme.palette.grey[500]}
-                  strokeWidth={selected ? 2 : 1}
+                  fill="var(--surface3)"
+                  stroke={selected ? 'var(--accent)' : 'none'}
+                  strokeWidth={2}
                 />
                 <text
                   x={node.x}
                   y={node.y + 3.5}
                   pointerEvents="none"
                   textAnchor="middle"
-                  fill={theme.palette.text.secondary}
+                  fill="var(--muted)"
                   fontSize={7}
                   fontWeight={700}
                 >
@@ -138,7 +137,7 @@ export function DiscoveryGraph({ chainId, diagram, selectedAddress, onSelect }: 
                   y={label.y}
                   pointerEvents="none"
                   textAnchor={label.anchor}
-                  fill={node.external ? theme.palette.text.disabled : theme.palette.text.primary}
+                  fill={node.external ? 'var(--dim)' : 'var(--ink)'}
                   fontSize={12}
                   fontWeight={500}
                 >

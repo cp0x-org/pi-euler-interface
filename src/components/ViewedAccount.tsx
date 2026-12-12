@@ -50,7 +50,7 @@ export function AccountLookup({
         size="small"
         sx={{ flex: { xs: '1 0 100%', sm: '1 1 22rem' }, maxWidth: 520, minWidth: 0 }}
       />
-      <Button type="submit" variant="contained" color="secondary" disabled={!input.trim()}>
+      <Button type="submit" variant="contained" disabled={!input.trim()}>
         {t('portfolio.viewAccount', 'View')}
       </Button>
       {connected && (
@@ -92,7 +92,7 @@ export function ViewedPositionBanner({
           to={ownHref}
           clickable
           title={account}
-          label={shortenAddress(account)}
+          label={<span style={{ textTransform: 'none' }}>{shortenAddress(account)}</span>}
           aria-label={t('position.returnToWallet', 'Return to my wallet from {address}', { address: account })}
         />
         {subAccount && (
