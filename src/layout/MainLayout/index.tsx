@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type MouseEvent } from 'react';
-import { Outlet, useHref, useLocation, useNavigate } from 'react-router-dom';
+import { matchPath, Outlet, useHref, useLocation, useNavigate } from 'react-router-dom';
 import { AppShell } from '@cp0x/pi-ui';
 
 import { styled, useTheme } from '@mui/material/styles';
@@ -60,6 +60,7 @@ export default function MainLayout() {
 
   const navigate = useNavigate();
   const location = useLocation();
+  const isHome = location.pathname === '/' || matchPath('/explore', location.pathname) !== null;
   const homeHref = useHref('/');
   const currentTabIndex = tabs.findIndex((tab) => location.pathname.includes(tab.path));
 
@@ -95,7 +96,7 @@ export default function MainLayout() {
     }
 
     event.preventDefault();
-    navigate('/');
+    navigate('/', { replace: isHome && location.search === '' && location.hash === '' });
   };
 
   useEffect(() => {
