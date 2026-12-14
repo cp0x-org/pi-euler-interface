@@ -322,12 +322,12 @@ export default function BorrowPage() {
   return (
     <Box sx={{ width: '100%', maxWidth: 1200, margin: '0 auto' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, marginBottom: 2.5, marginTop: 1 }}>
-        <Avatar variant="rounded" sx={{ width: 56, height: 56, bgcolor: 'transparent', border: `1px solid ${theme.palette.divider}` }}>
-          <AccountBalanceWalletOutlinedIcon sx={{ color: theme.palette.secondary.main, fontSize: 30 }} />
+        <Avatar variant="rounded" sx={{ width: 56, height: 56, bgcolor: 'var(--surface2)' }}>
+          <AccountBalanceWalletOutlinedIcon sx={{ color: 'text.secondary', fontSize: 30 }} />
         </Avatar>
         <Box sx={{ minWidth: 0 }}>
           <Typography variant="h2">{t('borrow.title', 'Borrow')}</Typography>
-          <Typography variant="body1" sx={{ color: theme.palette.grey[500] }}>
+          <Typography variant="body1" sx={{ color: 'text.secondary' }}>
             {t('borrow.subtitle', 'Pick a collateral and an asset to borrow. Open a position or lever it up with Multiply.')}
           </Typography>
         </Box>
@@ -381,7 +381,7 @@ export default function BorrowPage() {
             value={riskManagerFilter}
             onChange={(_, value) => setRiskManagerFilter(value)}
             renderTags={(value, getTagProps) =>
-              value.map((option, index) => <Chip label={option} {...getTagProps({ index })} size="small" />)
+              value.map((option, index) => <Chip label={<span style={{ textTransform: 'none' }}>{option}</span>} {...getTagProps({ index })} size="small" />)
             }
             renderInput={(params) => (
               <TextField
@@ -410,7 +410,7 @@ export default function BorrowPage() {
             value={collateralFilter}
             onChange={(_, value) => setCollateralFilter(value)}
             renderTags={(value, getTagProps) =>
-              value.map((option, index) => <Chip label={option} {...getTagProps({ index })} size="small" />)
+              value.map((option, index) => <Chip label={<span style={{ textTransform: 'none' }}>{option}</span>} {...getTagProps({ index })} size="small" />)
             }
             renderInput={(params) => (
               <TextField
@@ -439,7 +439,7 @@ export default function BorrowPage() {
             value={borrowFilter}
             onChange={(_, value) => setBorrowFilter(value)}
             renderTags={(value, getTagProps) =>
-              value.map((option, index) => <Chip label={option} {...getTagProps({ index })} size="small" />)
+              value.map((option, index) => <Chip label={<span style={{ textTransform: 'none' }}>{option}</span>} {...getTagProps({ index })} size="small" />)
             }
             renderInput={(params) => (
               <TextField
@@ -478,25 +478,25 @@ export default function BorrowPage() {
       )}
 
       {showFullError && (
-        <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}` }}>
-          <Typography color="error">
+        <Paper sx={{ padding: 3 }}>
+          <Typography color="error" sx={{ overflowWrap: 'anywhere' }}>
             {t('borrow.loadFailed', 'Failed to load Euler Borrow data: {message}', { message: (error as Error).message })}
           </Typography>
-          <Typography variant="body2" sx={{ color: theme.palette.grey[500], marginTop: 1 }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary', marginTop: 1 }}>
             {t('common.evkDataSourceHint', 'Product labels and EVK metrics come directly from the configured public Euler endpoints.')}
           </Typography>
         </Paper>
       )}
 
       {!loading && !showFullError && visiblePairs.length === 0 && (
-        <Paper role="status" sx={{ padding: 3, border: `1px solid ${theme.palette.divider}` }}>
+        <Paper role="status" sx={{ padding: 3 }}>
           <Typography>{t('borrow.empty', 'No borrow markets match the current filters.')}</Typography>
         </Paper>
       )}
 
       {visiblePairs.length > 0 && (
         <>
-          <Typography variant="body2" sx={{ color: theme.palette.grey[500], marginBottom: 1 }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary', marginBottom: 1 }}>
             {t('borrow.count', '{count} borrow markets', { count: visiblePairs.length })}
           </Typography>
           <Stack spacing={1}>
@@ -521,12 +521,10 @@ export default function BorrowPage() {
                 })}
                 sx={{
                   padding: { xs: 1.5, md: 2 },
-                  border: `1px solid ${theme.palette.divider}`,
-                  borderRadius: 1,
                   cursor: 'pointer',
-                  transition: 'border-color 0.2s',
-                  '&:hover': { borderColor: theme.palette.secondary.main },
-                  '&:focus-visible': { outline: `2px solid ${theme.palette.secondary.main}`, outlineOffset: 2 }
+                  transition: 'background-color 0.2s',
+                  '&:hover': { bgcolor: 'var(--menu-hover)' },
+                  '&:focus-visible': { outline: '2px solid var(--accent)', outlineOffset: 2 }
                 }}
               >
                 <Grid container spacing={1.5} alignItems="center">
@@ -538,7 +536,7 @@ export default function BorrowPage() {
                           logoUrl={tokenImageUrl(pair.chainId, pair.collateralAssetAddress)}
                           avatarProps={{ sx: { width: 30, height: 30, fontSize: 10 } }}
                         />
-                        <ArrowForwardIcon sx={{ fontSize: 16, color: theme.palette.grey[500], mx: 0.25 }} />
+                        <ArrowForwardIcon sx={{ fontSize: 16, color: 'text.secondary', mx: 0.25 }} />
                         <TokenIcon
                           symbol={pair.borrowSymbol}
                           logoUrl={tokenImageUrl(pair.chainId, pair.borrowAssetAddress)}
@@ -547,14 +545,14 @@ export default function BorrowPage() {
                       </Box>
                       <Box sx={{ minWidth: 0 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexWrap: 'wrap' }}>
-                          <Typography variant="h4" noWrap>
+                          <Typography variant="h4" sx={{ overflowWrap: 'anywhere' }}>
                             {pair.collateralSymbol} → {pair.borrowSymbol}
                           </Typography>
                           <ChainBadge chainId={pair.chainId} />
-                          {pair.recentlyAdded && <StarOutlineIcon sx={{ fontSize: 15, color: theme.palette.secondary.main }} />}
-                          {pair.privateMarket && <LockOutlinedIcon sx={{ fontSize: 15, color: theme.palette.grey[500] }} />}
+                          {pair.recentlyAdded && <StarOutlineIcon sx={{ fontSize: 15, color: 'text.secondary' }} />}
+                          {pair.privateMarket && <LockOutlinedIcon sx={{ fontSize: 15, color: 'text.secondary' }} />}
                         </Box>
-                        <Typography variant="body2" sx={{ color: theme.palette.grey[500] }} noWrap>
+                        <Typography variant="body2" sx={{ color: 'text.secondary', minWidth: 0, overflowWrap: 'anywhere' }}>
                           {pair.marketName}
                         </Typography>
                       </Box>
@@ -584,7 +582,7 @@ export default function BorrowPage() {
                       <Avatar src={pair.riskManagerLogo} alt="" aria-hidden="true" sx={{ width: 20, height: 20, fontSize: 9 }}>
                         {pair.riskManagerName === '-' ? '-' : pair.riskManagerName.slice(0, 1)}
                       </Avatar>
-                      <Typography variant="body2" sx={{ color: theme.palette.grey[400] }} noWrap>
+                      <Typography variant="body2" sx={{ color: 'text.secondary', minWidth: 0, overflowWrap: 'anywhere' }}>
                         {pair.riskManagerName}
                       </Typography>
                     </Box>
@@ -610,10 +608,9 @@ export default function BorrowPage() {
 }
 
 function Metric({ label, value, valueColor }: { label: string; value: string; valueColor?: string }) {
-  const theme = useTheme();
   return (
     <Box>
-      <Typography variant="body2" sx={{ color: theme.palette.grey[500] }} noWrap>
+      <Typography variant="overline" component="div" color="text.secondary">
         {label}
       </Typography>
       <Typography variant="body1" sx={{ color: valueColor }}>

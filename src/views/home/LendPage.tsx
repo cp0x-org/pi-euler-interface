@@ -18,8 +18,7 @@ import {
   Stack,
   TextField,
   Tooltip,
-  Typography,
-  useTheme
+  Typography
 } from '@mui/material';
 import AccountBalanceOutlinedIcon from '@mui/icons-material/AccountBalanceOutlined';
 import AddIcon from '@mui/icons-material/Add';
@@ -141,13 +140,18 @@ async function resolveExposureVaults(chainId: number, vaultAddresses: string[]):
 }
 
 function UtilizationValue({ value }: { value: number }) {
-  const theme = useTheme();
   const percentage = Math.max(0, Math.min(value * 100, 100));
-  const color = percentage >= 99.9 ? theme.palette.warning.main : theme.palette.secondary.main;
 
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-      <CircularProgress aria-hidden="true" variant="determinate" value={percentage} size={22} thickness={5} sx={{ color }} />
+      <CircularProgress
+        aria-hidden="true"
+        variant="determinate"
+        value={percentage}
+        size={22}
+        thickness={5}
+        color={percentage >= 99.9 ? 'warning' : 'primary'}
+      />
       <Typography variant="body1">{percentage.toFixed(2)}%</Typography>
     </Box>
   );
@@ -157,7 +161,6 @@ function UtilizationValue({ value }: { value: number }) {
 const EXPOSURE_FILTER_ID = 'lend-exposure-filter';
 
 export default function LendPage() {
-  const theme = useTheme();
   const t = useTranslate();
   const navigate = useNavigate();
   const { chains } = getRuntimeConfig();
@@ -392,15 +395,15 @@ export default function LendPage() {
         <Avatar
           aria-hidden="true"
           variant="rounded"
-          sx={{ width: 56, height: 56, bgcolor: 'transparent', border: `1px solid ${theme.palette.divider}` }}
+          sx={{ width: 56, height: 56, bgcolor: 'var(--surface2)' }}
         >
-          <ArrowDownwardIcon sx={{ color: theme.palette.secondary.main, fontSize: 32 }} />
+          <ArrowDownwardIcon sx={{ color: 'text.secondary', fontSize: 32 }} />
         </Avatar>
         <Box sx={{ minWidth: 0 }}>
           <Typography variant="h2" component="h1">
             {t('lend.title', 'Lend')}
           </Typography>
-          <Typography variant="body1" sx={{ color: theme.palette.grey[500] }}>
+          <Typography variant="body1" sx={{ color: 'text.secondary' }}>
             {t('lend.subtitle', 'Supply assets to isolated lending markets. Earn yield from borrower demand.')}
           </Typography>
         </Box>
@@ -461,7 +464,7 @@ export default function LendPage() {
             value={riskManagerFilter}
             onChange={(_, value) => setRiskManagerFilter(value)}
             renderTags={(value, getTagProps) =>
-              value.map((option, index) => <Chip label={option} {...getTagProps({ index })} size="small" />)
+              value.map((option, index) => <Chip label={<span style={{ textTransform: 'none' }}>{option}</span>} {...getTagProps({ index })} size="small" />)
             }
             slotProps={{ popupIndicator: { 'aria-label': t('common.showRiskManagerOptions', 'Show risk manager options') } }}
             renderInput={(params) => (
@@ -491,7 +494,7 @@ export default function LendPage() {
             value={marketFilter}
             onChange={(_, value) => setMarketFilter(value)}
             renderTags={(value, getTagProps) =>
-              value.map((option, index) => <Chip label={option} {...getTagProps({ index })} size="small" />)
+              value.map((option, index) => <Chip label={<span style={{ textTransform: 'none' }}>{option}</span>} {...getTagProps({ index })} size="small" />)
             }
             slotProps={{ popupIndicator: { 'aria-label': t('lend.showMarketOptions', 'Show market options') } }}
             renderInput={(params) => (
@@ -521,7 +524,7 @@ export default function LendPage() {
             value={assetFilter}
             onChange={(_, value) => setAssetFilter(value)}
             renderTags={(value, getTagProps) =>
-              value.map((option, index) => <Chip label={option} {...getTagProps({ index })} size="small" />)
+              value.map((option, index) => <Chip label={<span style={{ textTransform: 'none' }}>{option}</span>} {...getTagProps({ index })} size="small" />)
             }
             slotProps={{ popupIndicator: { 'aria-label': t('common.showAssetOptions', 'Show asset options') } }}
             renderInput={(params) => (
@@ -569,7 +572,7 @@ export default function LendPage() {
             onChange={(_, value) => setExposureFilter(value)}
             sx={{ width: { xs: '100%', sm: 320 } }}
             renderTags={(value, getTagProps) =>
-              value.map((option, index) => <Chip label={option} {...getTagProps({ index })} size="small" />)
+              value.map((option, index) => <Chip label={<span style={{ textTransform: 'none' }}>{option}</span>} {...getTagProps({ index })} size="small" />)
             }
             slotProps={{ popupIndicator: { 'aria-label': t('common.showExposureOptions', 'Show current exposure options') } }}
             renderInput={(params) => <TextField {...params} label={t('common.currentExposure', 'Current exposure')} />}
@@ -592,18 +595,18 @@ export default function LendPage() {
       )}
 
       {fullFailure && (
-        <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}` }}>
+        <Paper sx={{ padding: 3 }}>
           <Typography color="error">
             {t('lend.loadFailed', 'Failed to load Euler Lend data for {chains}.', { chains: failedChainLabels })}
           </Typography>
-          <Typography variant="body2" sx={{ color: theme.palette.grey[500], marginTop: 1 }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary', marginTop: 1 }}>
             {t('common.evkDataSourceHint', 'Product labels and EVK metrics come directly from the configured public Euler endpoints.')}
           </Typography>
         </Paper>
       )}
 
       {!loading && !fullFailure && visibleCards.length === 0 && (
-        <Paper role="status" sx={{ padding: 3, border: `1px solid ${theme.palette.divider}` }}>
+        <Paper role="status" sx={{ padding: 3 }}>
           <Typography>{t('lend.empty', 'No lending vaults match the current filters.')}</Typography>
         </Paper>
       )}
@@ -636,11 +639,9 @@ export default function LendPage() {
                 sx={{
                   padding: 0,
                   overflow: 'hidden',
-                  border: `1px solid ${theme.palette.divider}`,
-                  borderRadius: 1,
                   cursor: 'pointer',
-                  '&:hover': { borderColor: theme.palette.secondary.main },
-                  '&:focus-visible': { outline: `2px solid ${theme.palette.secondary.main}`, outlineOffset: 2 }
+                  '&:hover': { bgcolor: 'var(--menu-hover)' },
+                  '&:focus-visible': { outline: '2px solid var(--accent)', outlineOffset: 2 }
                 }}
               >
                 <Box
@@ -648,8 +649,7 @@ export default function LendPage() {
                     display: 'flex',
                     alignItems: 'flex-start',
                     gap: 1.5,
-                    padding: 2,
-                    borderBottom: `1px solid ${theme.palette.divider}`
+                    padding: 2
                   }}
                 >
                   <TokenIcon
@@ -659,7 +659,7 @@ export default function LendPage() {
                   />
                   <Box sx={{ minWidth: 0, flex: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 0.75, marginBottom: 0.25 }}>
-                      <Typography variant="body2" sx={{ color: theme.palette.grey[500], overflowWrap: 'anywhere' }}>
+                      <Typography variant="body2" sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }}>
                         {vault.name}
                       </Typography>
                       <ChainBadge chainId={vault.chainId} />
@@ -683,25 +683,25 @@ export default function LendPage() {
                         />
                       )}
                     </Box>
-                    <Typography variant="h3" component="h2">
+                    <Typography variant="h3" component="h2" sx={{ overflowWrap: 'anywhere' }}>
                       {vault.assetSymbol}
                     </Typography>
                   </Box>
                   <Box sx={{ flexShrink: 0, textAlign: 'right', marginLeft: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.5 }}>
                       {vault.recentlyAdded && (
-                        <StarOutlineIcon sx={{ display: { xs: 'block', sm: 'none' }, fontSize: 16, color: 'secondary.main' }} />
+                        <StarOutlineIcon sx={{ display: { xs: 'block', sm: 'none' }, fontSize: 16, color: 'text.secondary' }} />
                       )}
-                      <Typography variant="body2" sx={{ color: theme.palette.grey[500] }}>
+                      <Typography variant="overline" color="text.secondary">
                         {t('common.supplyApy', 'Supply APY')}
                       </Typography>
                       <Tooltip title={t('lend.supplyApyHint', 'Base supply APY plus intrinsic yield and active rewards')} arrow>
-                        <InfoOutlinedIcon sx={{ fontSize: 14, color: theme.palette.grey[600] }} />
+                        <InfoOutlinedIcon sx={{ fontSize: 14, color: 'text.secondary' }} />
                       </Tooltip>
                     </Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.5, marginTop: 0.25 }}>
-                      {vault.rewardApy > 0 && <AutoAwesomeIcon sx={{ fontSize: 16, color: theme.palette.secondary.main }} />}
-                      <Typography variant="h4" component="p" sx={{ color: theme.palette.secondary.main }}>
+                      {vault.rewardApy > 0 && <AutoAwesomeIcon sx={{ fontSize: 16, color: 'var(--green)' }} />}
+                      <Typography variant="h4" component="p">
                         {vault.supplyApy.toFixed(2)}%
                       </Typography>
                     </Box>
@@ -710,38 +710,38 @@ export default function LendPage() {
 
                 <Grid container spacing={2} sx={{ padding: 2 }} alignItems="center">
                   <Grid size={{ xs: 6, md: 2.5 }} sx={{ order: { xs: 3, md: 1 } }}>
-                    <Typography variant="body2" sx={{ color: theme.palette.grey[500], marginBottom: 0.5 }}>
+                    <Typography variant="overline" component="div" color="text.secondary" sx={{ mb: 0.5 }}>
                       {t('common.riskManager', 'Risk manager')}
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
                       <Avatar src={vault.riskManagerLogo} alt="" aria-hidden="true" sx={{ width: 22, height: 22, fontSize: 10 }}>
                         {vault.riskManagerName === '-' ? '-' : vault.riskManagerName.slice(0, 1)}
                       </Avatar>
-                      <Typography variant="body1" noWrap>
+                      <Typography variant="body1" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                         {vault.riskManagerName}
                       </Typography>
                     </Box>
                   </Grid>
                   <Grid size={{ xs: 6, md: 2.2 }} sx={{ order: { xs: 1, md: 2 } }}>
-                    <Typography variant="body2" sx={{ color: theme.palette.grey[500], marginBottom: 0.5 }}>
+                    <Typography variant="overline" component="div" color="text.secondary" sx={{ mb: 0.5 }}>
                       {t('common.totalSupply', 'Total supply')}
                     </Typography>
                     <Typography variant="body1">{formatUsd(vault.totalSupplyUsd)}</Typography>
                   </Grid>
                   <Grid size={{ xs: 6, md: 2.3 }} sx={{ order: { xs: 2, md: 3 }, textAlign: { xs: 'right', md: 'left' } }}>
-                    <Typography variant="body2" sx={{ color: theme.palette.grey[500], marginBottom: 0.5 }}>
+                    <Typography variant="overline" component="div" color="text.secondary" sx={{ mb: 0.5 }}>
                       {t('common.availableLiquidity', 'Available liquidity')}
                     </Typography>
                     <Typography variant="body1">{formatUsd(vault.availableLiquidityUsd)}</Typography>
                   </Grid>
                   <Grid size={{ xs: 6, md: 2 }} sx={{ order: { xs: 4, md: 4 } }}>
-                    <Typography variant="body2" sx={{ color: theme.palette.grey[500], marginBottom: 0.5 }}>
+                    <Typography variant="overline" component="div" color="text.secondary" sx={{ mb: 0.5 }}>
                       {t('common.utilization', 'Utilization')}
                     </Typography>
                     <UtilizationValue value={vault.utilization} />
                   </Grid>
                   <Grid size={{ xs: 12, md: 3 }} sx={{ order: 5, textAlign: { md: 'right' } }}>
-                    <Typography variant="body2" sx={{ color: theme.palette.grey[500], marginBottom: 0.5 }}>
+                    <Typography variant="overline" component="div" color="text.secondary" sx={{ mb: 0.5 }}>
                       {t('common.currentExposure', 'Current exposure')}
                     </Typography>
                     {vault.exposures.length > 0 ? (
@@ -753,7 +753,7 @@ export default function LendPage() {
                         })}
                         sx={{
                           justifyContent: { xs: 'flex-start', md: 'flex-end' },
-                          '& .MuiAvatar-root': { width: 24, height: 24, fontSize: 8, border: `1px solid ${theme.palette.divider}` }
+                          '& .MuiAvatar-root': { width: 24, height: 24, fontSize: 8 }
                         }}
                       >
                         {vault.exposures.map((exposure) => (

@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { piUiLicenses } from '@cp0x/pi-ui/vite';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import svgr from 'vite-plugin-svgr';
 import { spawn } from 'node:child_process';
@@ -180,6 +181,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       eulerApiProxy(),
       react(),
+      piUiLicenses(),
       tsconfigPaths(),
       svgr({
         svgrOptions: {

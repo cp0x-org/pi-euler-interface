@@ -283,8 +283,8 @@ export default function EarnVaultActionForm({ mode, vault, chainId, assetPriceUs
         <Typography variant="h3">{mode === 'supply' && vault.supplyApy != null ? `${vault.supplyApy.toFixed(2)}%` : ''}</Typography>
       </Box>
 
-      <Paper variant="outlined" sx={{ padding: 2, borderRadius: 1, borderColor: theme.palette.divider }}>
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+      <Paper variant="outlined" sx={{ padding: 2, bgcolor: 'var(--surface3)', boxShadow: 'none' }}>
+        <Typography variant="body2" sx={{ typography: 'overline', color: theme.palette.text.secondary }}>
           {mode === 'supply' ? t('earnForm.supplyAmount', 'Supply amount') : t('earnForm.withdrawAmount', 'Withdraw amount')}
         </Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginY: 1 }}>
@@ -301,10 +301,33 @@ export default function EarnVaultActionForm({ mode, vault, chainId, assetPriceUs
                   ? t('earnForm.supplyAmountInputLabel', 'Amount of {symbol} to supply', { symbol: vault.asset.symbol })
                   : t('earnForm.withdrawAmountInputLabel', 'Amount of {symbol} to withdraw', { symbol: vault.asset.symbol })
             }}
-            sx={{ '& input': { fontSize: 32, fontWeight: 500, padding: 0 } }}
+            sx={{
+              flex: '1 1 0%',
+              minWidth: 0,
+              containerType: 'inline-size',
+              borderRadius: 'var(--r-control)',
+              '&.Mui-focused': { outline: '2px solid var(--accent)', outlineOffset: 2 },
+              '&.Mui-disabled': { opacity: 0.45 },
+              '& input': {
+                fontSize: `clamp(16px, calc(100cqi / (${Math.max(inputAmount.length, 9)} * 0.62)), 24px)`,
+                fontWeight: 600,
+                letterSpacing: 'var(--t-amount-tracking)',
+                // Keep amounts readable when the browser lacks field-sizing.
+                width: '100%',
+                '@supports (field-sizing: content)': {
+                  fieldSizing: 'content',
+                  width: 'auto'
+                },
+                minWidth: '14ch',
+                maxWidth: '100%',
+                padding: 0,
+                '&::placeholder': { fontWeight: 400, color: 'var(--dim)', opacity: 1 },
+                '@container (max-width: 220px)': { minWidth: 'min(14ch, 100%)' }
+              }
+            }}
           />
-          <TokenIcon symbol={vault.asset.symbol} logoUrl={tokenLogoUrl} avatarProps={{ sx: { width: 24, height: 24, fontSize: 9 } }} />
-          <Typography variant="h4">{vault.asset.symbol}</Typography>
+          <TokenIcon symbol={vault.asset.symbol} logoUrl={tokenLogoUrl} avatarProps={{ sx: { width: 24, height: 24, fontSize: 9 } }} sx={{ flexShrink: 0 }} />
+          <Typography variant="h4" sx={{ minWidth: 0, maxWidth: '40%', overflowWrap: 'anywhere' }}>{vault.asset.symbol}</Typography>
         </Box>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
@@ -327,21 +350,21 @@ export default function EarnVaultActionForm({ mode, vault, chainId, assetPriceUs
         </Box>
       </Paper>
 
-      <Box sx={{ borderTop: `1px solid ${theme.palette.divider}` }}>
+      <Box sx={{ bgcolor: 'var(--surface3)', borderRadius: 'var(--r-control)', px: 2, py: 0.5 }}>
         {mode === 'supply' && (
           <Box sx={{ display: 'flex', justifyContent: 'space-between', paddingY: 1.5 }}>
             <Typography sx={{ color: 'text.secondary' }}>{t('common.supplyApy', 'Supply APY')}</Typography>
             <Typography>{vault.supplyApy == null ? '-' : `${vault.supplyApy.toFixed(2)}%`}</Typography>
           </Box>
         )}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', paddingY: 1.5, borderTop: `1px solid ${theme.palette.divider}` }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', paddingY: 1.5, gap: 2 }}>
           <Typography sx={{ color: 'text.secondary' }}>
             {mode === 'supply' ? t('form.sharesReceived', 'Vault shares received') : t('form.sharesBurned', 'Vault shares burned')}
           </Typography>
           <Typography>{previewShares === undefined ? '-' : formatRawAmount(previewShares, shareDecimals)}</Typography>
         </Box>
         {mode === 'withdraw' && (
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', paddingY: 1.5, borderTop: `1px solid ${theme.palette.divider}` }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', paddingY: 1.5, gap: 2 }}>
             <Typography sx={{ color: 'text.secondary' }}>{t('form.shareBalance', 'Share balance')}</Typography>
             <Typography>{formatRawAmount(shareBalance, shareDecimals)}</Typography>
           </Box>

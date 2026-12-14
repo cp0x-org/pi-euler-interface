@@ -3,7 +3,6 @@ import { Typography, Paper, Tabs, Tab } from '@mui/material';
 import React, { useState } from 'react';
 import { MarketInterface } from 'types/market';
 import { TabPanel, WithdrawTab, SupplyTab } from './components';
-import { useTheme } from '@mui/material/styles';
 import useTranslate from 'hooks/useTranslate';
 
 interface MarketProps {
@@ -15,7 +14,6 @@ interface MarketProps {
 }
 
 export default function ActionFormsSecondary(props: MarketProps) {
-  const theme = useTheme();
   const t = useTranslate();
   const marketId = props.marketId;
   const market = props.market;
@@ -38,27 +36,25 @@ export default function ActionFormsSecondary(props: MarketProps) {
   }
 
   return (
-    <Paper sx={{ mb: 3, backgroundColor: 'background.default' }}>
-      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-        <Tabs
-          value={tabValue}
-          onChange={handleTabChange}
-          variant="fullWidth"
-          sx={{
-            '& .MuiTab-root': {
-              minWidth: 0,
-              px: 1.5,
-              fontSize: '14px'
-            }
-          }}
-        >
-          <Tab label={t('common.supply', 'Supply')} />
-          <Tab label={t('common.withdraw', 'Withdraw')} />
-        </Tabs>
-      </Box>
+    <Paper sx={{ mb: 3, p: { xs: 1.5, sm: 2 } }}>
+      <Tabs
+        value={tabValue}
+        onChange={handleTabChange}
+        variant="fullWidth"
+        sx={{
+          '& .MuiTab-root': {
+            minWidth: 0,
+            px: 1.5,
+            fontSize: 'var(--t-body-size)'
+          }
+        }}
+      >
+        <Tab label={t('common.supply', 'Supply')} />
+        <Tab label={t('common.withdraw', 'Withdraw')} />
+      </Tabs>
 
       {/* Supply Tab */}
-      <TabPanel value={tabValue} index={0} sx={{ bgcolor: theme.palette.background.paper }}>
+      <TabPanel value={tabValue} index={0} sx={{ mt: 1 }}>
         <SupplyTab
           market={market}
           marketId={marketId}
@@ -69,7 +65,7 @@ export default function ActionFormsSecondary(props: MarketProps) {
       </TabPanel>
 
       {/* Withdraw Tab */}
-      <TabPanel value={tabValue} index={1} sx={{ bgcolor: theme.palette.background.paper }}>
+      <TabPanel value={tabValue} index={1} sx={{ mt: 1 }}>
         <WithdrawTab
           market={market}
           marketId={marketId}

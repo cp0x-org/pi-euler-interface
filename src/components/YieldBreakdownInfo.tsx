@@ -1,4 +1,4 @@
-import { Box, Divider, Stack, Tooltip, Typography, useTheme } from '@mui/material';
+import { Box, Divider, Stack, Tooltip, Typography } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 import useTranslate from 'hooks/useTranslate';
@@ -36,7 +36,6 @@ export default function YieldBreakdownInfo({
   total: number;
   leadRows?: BreakdownRow[];
 }) {
-  const theme = useTheme();
   const t = useTranslate();
 
   const description =
@@ -104,7 +103,7 @@ export default function YieldBreakdownInfo({
         </Box>
       }
     >
-      <InfoOutlinedIcon sx={{ fontSize: 14, color: theme.palette.grey[500], cursor: 'help' }} />
+      <InfoOutlinedIcon sx={{ fontSize: 14, color: 'text.secondary', cursor: 'help' }} />
     </Tooltip>
   );
 }

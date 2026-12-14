@@ -3,10 +3,10 @@ import { Typography } from '@mui/material';
 import Button from '@mui/material/Button';
 import React, { FC, useState } from 'react';
 import { parseUnits } from 'viem';
-import { useTheme } from '@mui/material/styles';
 import { dispatchSuccess } from 'utils/snackbar';
 import { TokenIcon } from 'components/TokenIcon';
 import { CustomInput } from 'components/CustomInput';
+import { PercentButton } from 'components/PercentButton';
 import useTranslate from 'hooks/useTranslate';
 import { formatAssetOutput, normalizePointAmount } from 'utils/formatters';
 
@@ -32,7 +32,6 @@ export const MockActionForm: FC<MockActionFormProps> = ({
   balance,
   onAmountChange
 }) => {
-  const theme = useTheme();
   const t = useTranslate();
   const [inputAmount, setInputAmount] = useState('');
   const [activePercentage, setActivePercentage] = useState<number | null>(null);
@@ -83,13 +82,9 @@ export const MockActionForm: FC<MockActionFormProps> = ({
       <Box
         sx={{
           width: '100%',
-          padding: '0px 20px',
-          border: '1px solid',
-          borderRadius: '12px',
-          borderColor: theme.palette.grey[800],
-          backgroundColor: theme.palette.background.paper,
-          zIndex: 2,
-          position: 'relative'
+          p: 2.5,
+          borderRadius: 'var(--r-card)',
+          bgcolor: 'var(--surface3)'
         }}
       >
         <Box
@@ -97,10 +92,9 @@ export const MockActionForm: FC<MockActionFormProps> = ({
             display: 'flex',
             justifyContent: 'space-between',
             width: '100%',
-            height: '80px',
+            gap: 2,
             alignItems: 'center',
-            marginBottom: '20px',
-            marginTop: '15px'
+            mb: 2
           }}
         >
           <Box
@@ -112,18 +106,18 @@ export const MockActionForm: FC<MockActionFormProps> = ({
               width: '100%'
             }}
           >
-            <Typography variant="body2" color="text.main" fontWeight="bold">
+            <Typography variant="body2" color="text.primary" fontWeight={600}>
               {title}
             </Typography>
-            <Typography variant="body2">{subtitle}</Typography>
+            <Typography variant="body2" color="text.secondary">{subtitle}</Typography>
           </Box>
           <Box
             sx={{
-              paddingRight: '20px',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'center',
-              alignItems: 'center'
+              alignItems: 'center',
+              minWidth: 0
             }}
           >
             <TokenIcon
@@ -131,7 +125,7 @@ export const MockActionForm: FC<MockActionFormProps> = ({
               avatarProps={{ sx: { width: 45, height: 45 } }}
               symbol={assetSymbol}
             />
-            <Typography fontWeight="bold">{assetSymbol}</Typography>
+            <Typography fontWeight={600} sx={{ overflowWrap: 'anywhere' }}>{assetSymbol}</Typography>
           </Box>
         </Box>
         <CustomInput
@@ -142,50 +136,35 @@ export const MockActionForm: FC<MockActionFormProps> = ({
           placeholder="0"
           inputProps={{ inputMode: 'decimal', pattern: '[0-9]*,?[0-9]*' }}
         />
-        <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+        <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
           {[25, 50, 75, 100].map((percent) => (
-            <Button
+            <PercentButton
               key={percent}
               variant="outlined"
               size="small"
               onClick={() => handlePercentClick(percent)}
-              sx={{
-                flex: 1,
-                bgcolor: activePercentage === percent ? theme.palette.secondary.main : 'transparent',
-                color: activePercentage === percent ? theme.palette.background.paper : 'inherit'
-              }}
+              aria-pressed={activePercentage === percent}
             >
               {percent === 100 ? t('common.max', 'Max') : `${percent}%`}
-            </Button>
+            </PercentButton>
           ))}
         </Box>
       </Box>
 
-      <Box
-        sx={{
-          width: '100%',
-          padding: '25px 20px',
-          border: '1px solid',
-          borderTop: 'none',
-          borderBottomLeftRadius: '12px',
-          borderBottomRightRadius: '12px',
-          borderColor: theme.palette.grey[800],
-          mt: '-25px'
-        }}
-      >
+      <Box sx={{ width: '100%', mt: 2 }}>
         <Box
           sx={{
             display: 'flex',
             justifyContent: 'space-between',
-            width: '100%',
-            backgroundColor: theme.palette.background.paper,
-            margin: '10px 0'
+            gap: 2,
+            flexWrap: 'wrap',
+            alignItems: 'baseline'
           }}
         >
-          <Typography variant="h4" fontWeight="normal">
+          <Typography variant="overline" color="text.secondary">
             {t('market.balanceLabel', 'Balance:')}
           </Typography>
-          <Typography variant="h4" fontWeight="normal">
+          <Typography variant="h4" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
             {Number(balance).toFixed(6)} {assetSymbol}
           </Typography>
         </Box>
@@ -195,12 +174,8 @@ export const MockActionForm: FC<MockActionFormProps> = ({
           onClick={handleSubmit}
           disabled={isButtonDisabled}
           sx={{
-            height: '58px',
             width: '100%',
-            marginTop: '20px',
-            fontFamily: 'Roboto, Arial, sans-serif',
-            fontSize: '18px',
-            fontWeight: 700
+            mt: 2
           }}
         >
           {actionLabel}

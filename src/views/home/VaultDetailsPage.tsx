@@ -23,10 +23,8 @@ import {
   ToggleButton,
   ToggleButtonGroup,
   Tooltip,
-  Typography,
-  useTheme
+  Typography
 } from '@mui/material';
-import { alpha } from '@mui/material/styles';
 import AccountBalanceOutlinedIcon from '@mui/icons-material/AccountBalanceOutlined';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
@@ -112,7 +110,6 @@ function findCurator(vault: EulerEarnVault, entities: Record<string, EulerEntity
 }
 
 function PerformanceChart({ points, metric, range, assetSymbol, assetDecimals }: PerformanceChartProps) {
-  const theme = useTheme();
   const t = useTranslate();
   const visible = points.slice(-range);
   const values = visible.map((point) => (metric === 'totalSupply' ? rawAmount(point.totalAssets, assetDecimals) : (point.apy ?? 0)));
@@ -160,22 +157,22 @@ function PerformanceChart({ points, metric, range, assetSymbol, assetDecimals }:
           const y = scaleY(value);
           return (
             <g key={value}>
-              <line x1={left} x2={width - right} y1={y} y2={y} stroke={theme.palette.divider} strokeWidth="1" />
-              <text x={left - 8} y={y + 4} textAnchor="end" fill={theme.palette.text.secondary} fontSize="11">
+              <line x1={left} x2={width - right} y1={y} y2={y} stroke="var(--divider)" strokeWidth="1" />
+              <text x={left - 8} y={y + 4} textAnchor="end" fill="var(--muted)" fontSize="var(--t-caps-size)">
                 {formatValue(value)}
               </text>
             </g>
           );
         })}
-        <path d={area} fill={alpha(theme.palette.secondary.main, 0.16)} />
-        <path d={line} fill="none" stroke={theme.palette.secondary.main} strokeWidth="2.5" strokeLinejoin="round" />
+        <path d={area} fill="var(--surface3)" />
+        <path d={line} fill="none" stroke="var(--ink2)" strokeWidth="2.5" strokeLinejoin="round" />
         {dateIndexes.map((index) => (
           <text
             key={index}
             x={scaleX(index)}
             y={height - 12}
             textAnchor={index === 0 ? 'start' : index === visible.length - 1 ? 'end' : 'middle'}
-            fill={theme.palette.text.secondary}
+            fill="var(--muted)"
             fontSize="11"
           >
             {new Date(visible[index].timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
@@ -221,16 +218,12 @@ function AddressRow({ label, address, chainId }: { label: string; address?: stri
 }
 
 const accordionSx = {
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: 1,
-  boxShadow: 'none',
+  '&:first-of-type, &:last-of-type': { borderRadius: 'var(--r-card)' },
   '&:before': { display: 'none' },
   '&.Mui-expanded': { margin: 0 }
 };
 
 export default function VaultDetailsPage() {
-  const theme = useTheme();
   const t = useTranslate();
   const navigate = useNavigate();
   const { vaultAddress = '' } = useParams<{ vaultAddress: string }>();
@@ -297,7 +290,7 @@ export default function VaultDetailsPage() {
 
   if (!addressValid) {
     return (
-      <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}` }}>
+      <Paper sx={{ padding: 3 }}>
         <Typography color="error">{t('vaultDetail.invalidAddress', 'Invalid Earn vault address.')}</Typography>
       </Paper>
     );
@@ -313,8 +306,8 @@ export default function VaultDetailsPage() {
 
   if (!vault || detailQuery.error) {
     return (
-      <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}` }}>
-        <Typography color="error">
+      <Paper sx={{ padding: 3 }}>
+        <Typography color="error" sx={{ overflowWrap: 'anywhere' }}>
           {t('vaultDetail.loadFailed', 'Failed to load Earn vault: {message}', {
             message: (detailQuery.error as Error)?.message ?? t('vaultDetail.notFound', 'Vault not found')
           })}
@@ -337,7 +330,7 @@ export default function VaultDetailsPage() {
         <TokenIcon symbol={vault.asset.symbol} logoUrl={tokenLogo} avatarProps={{ sx: { width: 48, height: 48 } }} />
         <Box sx={{ minWidth: 0, flex: 1 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <Typography variant="body1" sx={{ color: 'text.secondary' }} noWrap>
+            <Typography variant="body1" sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }}>
               {vault.name}
             </Typography>
             <Tooltip title={copySuccessMsg || t('vaultDetail.copyLink', 'Copy vault link')}>
@@ -357,8 +350,8 @@ export default function VaultDetailsPage() {
       <Grid container spacing={2.5} alignItems="flex-start">
         <Grid size={{ xs: 12, md: 7 }} sx={{ order: { xs: 2, md: 1 } }}>
           <Stack spacing={2}>
-            <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}`, borderRadius: 1 }}>
-              <Typography variant="h3" sx={{ marginBottom: 2.5 }}>
+            <Paper sx={{ padding: 3 }}>
+              <Typography variant="overline" component="h3" color="text.secondary" sx={{ mb: 2.5 }}>
                 {t('common.overview', 'Overview')}
               </Typography>
               <Grid container spacing={3}>
@@ -399,8 +392,8 @@ export default function VaultDetailsPage() {
               )}
             </Paper>
 
-            <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}`, borderRadius: 1 }}>
-              <Typography variant="h3" sx={{ marginBottom: 2.5 }}>
+            <Paper sx={{ padding: 3 }}>
+              <Typography variant="overline" component="h3" color="text.secondary" sx={{ mb: 2.5 }}>
                 {t('common.statistics', 'Statistics')}
               </Typography>
               <Stack spacing={2.25}>
@@ -423,9 +416,11 @@ export default function VaultDetailsPage() {
               </Stack>
             </Paper>
 
-            <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}`, borderRadius: 1 }}>
+            <Paper sx={{ padding: 3 }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                <Typography variant="h3">{t('vaultDetail.performance', 'Performance')}</Typography>
+                <Typography variant="overline" component="h3" color="text.secondary">
+                  {t('vaultDetail.performance', 'Performance')}
+                </Typography>
                 <Select
                   size="small"
                   value={performanceMetric}
@@ -464,17 +459,25 @@ export default function VaultDetailsPage() {
 
             <Accordion defaultExpanded sx={accordionSx}>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Typography variant="h3">{t('vaultDetail.exposure', 'Exposure')}</Typography>
+                <Typography variant="overline" component="h3" color="text.secondary">
+                  {t('vaultDetail.exposure', 'Exposure')}
+                </Typography>
               </AccordionSummary>
               <AccordionDetails sx={{ paddingTop: 0 }}>
-                <Stack divider={<Box sx={{ borderTop: `1px solid ${theme.palette.divider}` }} />}>
+                <Stack spacing={1.5}>
                   {vault.strategies.map((strategy) => {
                     const strategyVault = strategyVaults.get(strategy.address.toLowerCase());
                     const allocation = vault.totalSupplyUsd > 0 ? (strategy.allocatedAssetsUsd / vault.totalSupplyUsd) * 100 : 0;
                     return (
-                      <Grid key={strategy.address} container spacing={2} sx={{ paddingY: 2 }} alignItems="center">
+                      <Grid
+                        key={strategy.address}
+                        container
+                        spacing={2}
+                        sx={{ p: 1.5, bgcolor: 'var(--surface3)', borderRadius: 'var(--r-control)' }}
+                        alignItems="center"
+                      >
                         <Grid size={{ xs: 12, sm: 4 }}>
-                          <Typography variant="body1" noWrap>
+                          <Typography variant="body1" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                             {strategy.name ?? strategy.symbol ?? t('vaultDetail.strategy', 'Strategy')}
                           </Typography>
                           <Chip label={strategy.status.replace('_', ' ')} size="small" variant="outlined" sx={{ marginTop: 0.75 }} />
@@ -524,7 +527,9 @@ export default function VaultDetailsPage() {
 
             <Accordion sx={accordionSx}>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Typography variant="h3">{t('vaultDetail.management', 'Management')}</Typography>
+                <Typography variant="overline" component="h3" color="text.secondary">
+                  {t('vaultDetail.management', 'Management')}
+                </Typography>
               </AccordionSummary>
               <AccordionDetails>
                 <Stack spacing={2.25}>
@@ -550,7 +555,9 @@ export default function VaultDetailsPage() {
 
             <Accordion sx={accordionSx}>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Typography variant="h3">{t('common.addresses', 'Addresses')}</Typography>
+                <Typography variant="overline" component="h3" color="text.secondary">
+                  {t('common.addresses', 'Addresses')}
+                </Typography>
               </AccordionSummary>
               <AccordionDetails>
                 <Stack spacing={2.25}>
@@ -563,8 +570,8 @@ export default function VaultDetailsPage() {
           </Stack>
         </Grid>
 
-        <Grid size={{ xs: 12, md: 5 }} sx={{ order: { xs: 1, md: 2 }, position: { md: 'sticky' }, top: { md: 96 } }}>
-          <Paper sx={{ padding: 2.5, border: `1px solid ${theme.palette.divider}`, borderRadius: 1 }}>
+        <Grid size={{ xs: 12, md: 5 }} sx={{ order: { xs: 1, md: 2 }, position: { md: 'sticky' }, top: { md: 'calc(var(--app-header-h, 64px) + 16px)' } }}>
+          <Paper sx={{ padding: 2.5 }}>
             <Tabs
               value={actionTab}
               onChange={(_, value) => setActionTab(value)}

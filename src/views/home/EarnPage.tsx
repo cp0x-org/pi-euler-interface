@@ -19,8 +19,7 @@ import {
   Stack,
   TextField,
   Tooltip,
-  Typography,
-  useTheme
+  Typography
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
@@ -141,7 +140,6 @@ function getExposures(vault: EulerEarnVault, strategyVaults: Map<string, V3Vault
 const EXPOSURE_FILTER_ID = 'earn-exposure-filter';
 
 export default function EarnPage() {
-  const theme = useTheme();
   const t = useTranslate();
   const navigate = useNavigate();
   const { chains } = getRuntimeConfig();
@@ -335,15 +333,15 @@ export default function EarnPage() {
         <Avatar
           aria-hidden="true"
           variant="rounded"
-          sx={{ width: 56, height: 56, bgcolor: 'transparent', border: `1px solid ${theme.palette.divider}` }}
+          sx={{ width: 56, height: 56, bgcolor: 'var(--surface2)' }}
         >
-          <ArrowForwardIcon sx={{ color: theme.palette.secondary.main, fontSize: 30 }} />
+          <ArrowForwardIcon sx={{ color: 'text.secondary', fontSize: 30 }} />
         </Avatar>
         <Box sx={{ minWidth: 0 }}>
           <Typography variant="h2" component="h1">
             {t('earn.title', 'Earn')}
           </Typography>
-          <Typography variant="body1" sx={{ color: theme.palette.grey[500] }}>
+          <Typography variant="body1" sx={{ color: 'text.secondary' }}>
             {t('earn.subtitle', 'One deposit, diversified yield. Curators allocate your capital across multiple lending strategies.')}
           </Typography>
         </Box>
@@ -403,7 +401,7 @@ export default function EarnPage() {
             value={allocatorFilter}
             onChange={(event, value) => setAllocatorFilter(value)}
             renderTags={(value, getTagProps) =>
-              value.map((option, index) => <Chip label={option} {...getTagProps({ index })} size="small" />)
+              value.map((option, index) => <Chip label={<span style={{ textTransform: 'none' }}>{option}</span>} {...getTagProps({ index })} size="small" />)
             }
             slotProps={{ popupIndicator: { 'aria-label': t('earn.showAllocatorOptions', 'Show capital allocator options') } }}
             renderInput={(params) => <TextField {...params} label={t('earn.capitalAllocator', 'Capital allocator')} />}
@@ -417,7 +415,7 @@ export default function EarnPage() {
             value={assetFilter}
             onChange={(event, value) => setAssetFilter(value)}
             renderTags={(value, getTagProps) =>
-              value.map((option, index) => <Chip label={option} {...getTagProps({ index })} size="small" />)
+              value.map((option, index) => <Chip label={<span style={{ textTransform: 'none' }}>{option}</span>} {...getTagProps({ index })} size="small" />)
             }
             slotProps={{ popupIndicator: { 'aria-label': t('common.showAssetOptions', 'Show asset options') } }}
             renderInput={(params) => <TextField {...params} label={t('common.asset', 'Asset')} />}
@@ -449,7 +447,7 @@ export default function EarnPage() {
             onChange={(event, value) => setExposureFilter(value)}
             sx={{ width: { xs: '100%', sm: 320 } }}
             renderTags={(value, getTagProps) =>
-              value.map((option, index) => <Chip label={option} {...getTagProps({ index })} size="small" />)
+              value.map((option, index) => <Chip label={<span style={{ textTransform: 'none' }}>{option}</span>} {...getTagProps({ index })} size="small" />)
             }
             slotProps={{ popupIndicator: { 'aria-label': t('common.showExposureOptions', 'Show current exposure options') } }}
             renderInput={(params) => <TextField {...params} label={t('common.currentExposure', 'Current exposure')} />}
@@ -464,11 +462,11 @@ export default function EarnPage() {
       )}
 
       {!!error && cards.length === 0 && !loading && (
-        <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}` }}>
-          <Typography color="error">
+        <Paper sx={{ padding: 3 }}>
+          <Typography color="error" sx={{ overflowWrap: 'anywhere' }}>
             {t('earn.loadFailed', 'Failed to load Euler Earn data: {message}', { message: (error as Error).message })}
           </Typography>
-          <Typography variant="body2" sx={{ color: theme.palette.grey[500], marginTop: 1 }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary', marginTop: 1 }}>
             {t('earn.loadFailedHint', 'Labels and vault metrics come directly from the configured public Euler endpoints.')}
           </Typography>
         </Paper>
@@ -483,7 +481,7 @@ export default function EarnPage() {
       )}
 
       {!loading && visibleCards.length === 0 && (!error || cards.length > 0) && (
-        <Paper role="status" sx={{ padding: 3, border: `1px solid ${theme.palette.divider}` }}>
+        <Paper role="status" sx={{ padding: 3 }}>
           <Typography>{t('earn.empty', 'No Earn vaults match the current filters.')}</Typography>
         </Paper>
       )}
@@ -517,14 +515,9 @@ export default function EarnPage() {
                   padding: 0,
                   overflow: 'hidden',
                   cursor: 'pointer',
-                  border: `1px solid ${theme.palette.divider}`,
-                  borderRadius: 1,
-                  transition: 'border-color 0.2s, box-shadow 0.2s',
-                  '&:hover, &:focus-visible': {
-                    borderColor: theme.palette.secondary.main,
-                    boxShadow: theme.shadows[2],
-                    outline: 'none'
-                  }
+                  transition: 'background-color 0.2s',
+                  '&:hover': { bgcolor: 'var(--menu-hover)' },
+                  '&:focus-visible': { outline: '2px solid var(--accent)', outlineOffset: 2 }
                 }}
               >
                 <Box
@@ -532,8 +525,7 @@ export default function EarnPage() {
                     display: 'flex',
                     alignItems: 'flex-start',
                     gap: 1.5,
-                    padding: 2,
-                    borderBottom: `1px solid ${theme.palette.divider}`
+                    padding: 2
                   }}
                 >
                   <TokenIcon
@@ -543,7 +535,7 @@ export default function EarnPage() {
                   />
                   <Box sx={{ minWidth: 0, flex: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 0.75, marginBottom: 0.25 }}>
-                      <Typography variant="body2" sx={{ color: theme.palette.grey[500] }} noWrap>
+                      <Typography variant="body2" sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }}>
                         {vault.name}
                       </Typography>
                       <ChainBadge chainId={vault.chainId} />
@@ -558,14 +550,14 @@ export default function EarnPage() {
                         />
                       ))}
                     </Box>
-                    <Typography variant="h3" component="h2">
+                    <Typography variant="h3" component="h2" sx={{ overflowWrap: 'anywhere' }}>
                       {vault.asset.symbol}
                     </Typography>
                     {vault.description && (
                       <Typography
                         variant="body2"
                         sx={{
-                          color: theme.palette.grey[500],
+                          color: 'text.secondary',
                           marginTop: 0.5,
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
@@ -578,14 +570,14 @@ export default function EarnPage() {
                   </Box>
                   <Box sx={{ flexShrink: 0, textAlign: 'right', marginLeft: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.5 }}>
-                      <Typography variant="body2" sx={{ color: theme.palette.grey[500] }}>
+                      <Typography variant="overline" color="text.secondary">
                         {t('common.supplyApy', 'Supply APY')}
                       </Typography>
                       <Tooltip title={t('earn.supplyApyHint', 'Current vault APY before wallet-specific effects')} arrow>
-                        <InfoOutlinedIcon sx={{ fontSize: 14, color: theme.palette.grey[600] }} />
+                        <InfoOutlinedIcon sx={{ fontSize: 14, color: 'text.secondary' }} />
                       </Tooltip>
                     </Box>
-                    <Typography variant="h4" component="p" sx={{ color: theme.palette.secondary.main, marginTop: 0.25 }}>
+                    <Typography variant="h4" component="p" sx={{ mt: 0.25, color: vault.supplyApy == null ? 'text.secondary' : 'text.primary' }}>
                       {vault.supplyApy == null ? '-' : `${vault.supplyApy.toFixed(2)}%`}
                     </Typography>
                   </Box>
@@ -593,32 +585,32 @@ export default function EarnPage() {
 
                 <Grid container spacing={2} sx={{ padding: 2 }} alignItems="center">
                   <Grid size={{ xs: 6, md: 3 }}>
-                    <Typography variant="body2" sx={{ color: theme.palette.grey[500], marginBottom: 0.5 }}>
+                    <Typography variant="overline" component="div" color="text.secondary" sx={{ mb: 0.5 }}>
                       {t('earn.capitalAllocator', 'Capital allocator')}
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
                       <Avatar src={vault.allocatorLogo} alt="" aria-hidden="true" sx={{ width: 22, height: 22, fontSize: 10 }}>
                         {vault.allocatorName === '-' ? '-' : vault.allocatorName.slice(0, 1)}
                       </Avatar>
-                      <Typography variant="body2" noWrap>
+                      <Typography variant="body2" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                         {vault.allocatorName}
                       </Typography>
                     </Box>
                   </Grid>
                   <Grid size={{ xs: 6, md: 3 }} sx={{ textAlign: { xs: 'right', md: 'center' } }}>
-                    <Typography variant="body2" sx={{ color: theme.palette.grey[500], marginBottom: 0.5 }}>
+                    <Typography variant="overline" component="div" color="text.secondary" sx={{ mb: 0.5 }}>
                       {t('common.totalSupply', 'Total supply')}
                     </Typography>
                     <Typography variant="body1">{formatUsd(vault.totalSupplyUsd)}</Typography>
                   </Grid>
                   <Grid size={{ xs: 6, md: 3 }} sx={{ textAlign: { xs: 'left', md: 'center' } }}>
-                    <Typography variant="body2" sx={{ color: theme.palette.grey[500], marginBottom: 0.5 }}>
+                    <Typography variant="overline" component="div" color="text.secondary" sx={{ mb: 0.5 }}>
                       {t('common.availableLiquidity', 'Available liquidity')}
                     </Typography>
                     <Typography variant="body1">{formatUsd(vault.availableLiquidityUsd)}</Typography>
                   </Grid>
                   <Grid size={{ xs: 6, md: 3 }} sx={{ textAlign: 'right' }}>
-                    <Typography variant="body2" sx={{ color: theme.palette.grey[500], marginBottom: 0.5 }}>
+                    <Typography variant="overline" component="div" color="text.secondary" sx={{ mb: 0.5 }}>
                       {t('common.currentExposure', 'Current exposure')}
                     </Typography>
                     {vault.exposures.length > 0 ? (
@@ -633,8 +625,7 @@ export default function EarnPage() {
                             '& .MuiAvatar-root': {
                               width: 24,
                               height: 24,
-                              fontSize: 9,
-                              border: `1px solid ${theme.palette.divider}`
+                              fontSize: 9
                             }
                           }}
                         >

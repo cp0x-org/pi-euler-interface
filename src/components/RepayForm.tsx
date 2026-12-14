@@ -294,8 +294,8 @@ export default function RepayForm({
         </Typography>
       </Box>
 
-      <Paper variant="outlined" sx={{ padding: 2, borderRadius: 1, borderColor: theme.palette.divider }}>
-        <Typography variant="body2" color="text.secondary">
+      <Paper variant="outlined" sx={{ padding: 2, bgcolor: 'var(--surface3)', boxShadow: 'none' }}>
+        <Typography variant="body2" color="text.secondary" sx={{ typography: 'overline', color: theme.palette.text.secondary }}>
           {t('repay.amountLabel', 'Repay amount')}
         </Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginY: 1 }}>
@@ -307,10 +307,33 @@ export default function RepayForm({
             readOnly={!address}
             placeholder="0.00"
             inputProps={{ inputMode: 'decimal', 'aria-label': t('repay.amountInputLabel', 'Amount of {symbol} to repay', { symbol }) }}
-            sx={{ '& input': { fontSize: 32, fontWeight: 500, padding: 0 } }}
+            sx={{
+              flex: '1 1 0%',
+              minWidth: 0,
+              containerType: 'inline-size',
+              borderRadius: 'var(--r-control)',
+              '&.Mui-focused': { outline: '2px solid var(--accent)', outlineOffset: 2 },
+              '&.Mui-disabled': { opacity: 0.45 },
+              '& input': {
+                fontSize: `clamp(16px, calc(100cqi / (${Math.max(displayedAmount.length, 9)} * 0.62)), 24px)`,
+                fontWeight: 600,
+                letterSpacing: 'var(--t-amount-tracking)',
+                // Keep amounts readable when the browser lacks field-sizing.
+                width: '100%',
+                '@supports (field-sizing: content)': {
+                  fieldSizing: 'content',
+                  width: 'auto'
+                },
+                minWidth: '14ch',
+                maxWidth: '100%',
+                padding: 0,
+                '&::placeholder': { fontWeight: 400, color: 'var(--dim)', opacity: 1 },
+                '@container (max-width: 220px)': { minWidth: 'min(14ch, 100%)' }
+              }
+            }}
           />
-          <TokenIcon symbol={symbol} logoUrl={tokenLogoUrl} avatarProps={{ sx: { width: 24, height: 24, fontSize: 9 } }} />
-          <Typography variant="h4">{symbol}</Typography>
+          <TokenIcon symbol={symbol} logoUrl={tokenLogoUrl} avatarProps={{ sx: { width: 24, height: 24, fontSize: 9 } }} sx={{ flexShrink: 0 }} />
+          <Typography variant="h4" sx={{ minWidth: 0, maxWidth: '40%', overflowWrap: 'anywhere' }}>{symbol}</Typography>
         </Box>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Typography color="text.secondary">
@@ -330,7 +353,7 @@ export default function RepayForm({
         </Box>
       </Paper>
 
-      <Box sx={{ border: `1px solid ${theme.palette.divider}`, borderRadius: 1, padding: 2 }}>
+      <Box sx={{ bgcolor: 'var(--surface3)', borderRadius: 'var(--r-control)', padding: 2 }}>
         <Stack spacing={1.25}>
           <Row label={t('common.currentDebt', 'Current debt')} value={`${rawText(debt, decimals)} ${symbol}`} />
           <Row label={t('common.walletBalance', 'Wallet balance')} value={`${rawText(balance, decimals)} ${symbol}`} />

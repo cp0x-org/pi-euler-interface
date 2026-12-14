@@ -195,7 +195,7 @@ export default function PortfolioPage() {
           <Chip
             size="small"
             variant="outlined"
-            label={shortAddress(account)}
+            label={<span style={{ textTransform: 'none' }}>{shortAddress(account)}</span>}
             aria-label={t('portfolio.copyAddress', 'Copy connected wallet address {address}', { address: shortAddress(account) })}
             onDelete={() => copy.copyToClipboard(account)}
             deleteIcon={<ContentCopyIcon sx={{ fontSize: 15 }} />}
@@ -246,12 +246,12 @@ export default function PortfolioPage() {
         </Grid>
       </Grid>
 
-      <Paper sx={{ border: `1px solid ${theme.palette.divider}`, borderRadius: 1, overflow: 'hidden' }}>
+      <Paper sx={{ overflow: 'hidden' }}>
         <Tabs
           value={tab}
           onChange={(_, value) => setTab(value)}
           aria-label={t('portfolio.tabsLabel', 'Portfolio sections')}
-          sx={{ borderBottom: `1px solid ${theme.palette.divider}`, px: 1 }}
+          sx={{ px: 1, pt: 0.5 }}
         >
           <Tab label={`${t('portfolio.positions', 'Positions')}${borrows.length ? ` (${borrows.length})` : ''}`} />
           <Tab label={`${t('portfolio.deposits', 'Deposits')}${deposits.length ? ` (${deposits.length})` : ''}`} />
@@ -319,10 +319,9 @@ function depositHref(deposit: EulerDepositPosition, chainId: number, action: 'su
 }
 
 function SummaryPanel({ title, children }: { title: string; children: React.ReactNode }) {
-  const theme = useTheme();
   return (
-    <Paper sx={{ padding: 2, border: `1px solid ${theme.palette.divider}`, borderRadius: 1, height: '100%' }}>
-      <Typography variant="body2" color="text.secondary" sx={{ marginBottom: 1.5 }}>
+    <Paper sx={{ padding: 2, height: '100%' }}>
+      <Typography variant="overline" component="h3" color="text.secondary" sx={{ mb: 1.5 }}>
         {title}
       </Typography>
       <Stack direction="row" spacing={{ xs: 3, sm: 5 }} flexWrap="wrap" useFlexGap>
@@ -341,7 +340,7 @@ function SummaryStat({ label, value, valueColor, info }: { label: string; value:
         </Typography>
         {info}
       </Box>
-      <Typography variant="h3" sx={{ marginTop: 0.5, color: valueColor }}>
+      <Typography variant="h2" component="div" sx={{ marginTop: 0.5, color: valueColor }}>
         {value}
       </Typography>
     </Box>
@@ -379,11 +378,11 @@ function PositionRow({
       onClick={onManage}
       sx={{
         padding: 2,
-        borderRadius: 1,
-        borderColor: theme.palette.divider,
+        bgcolor: 'var(--surface3)',
+        boxShadow: 'none',
         cursor: 'pointer',
-        transition: 'border-color .15s',
-        '&:hover': { borderColor: theme.palette.secondary.main }
+        transition: 'background-color .15s',
+        '&:hover': { bgcolor: 'var(--menu-hover)' }
       }}
     >
       <Grid container spacing={2} alignItems="center">
@@ -394,14 +393,15 @@ function PositionRow({
               logoUrl={tokenImageUrl(position.chainId, collateral.asset.address)}
               avatarProps={{ sx: { width: 32, height: 32, fontSize: 11 } }}
             />
-            <ArrowForwardIcon sx={{ fontSize: 16, color: theme.palette.grey[500] }} />
+            <ArrowForwardIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
             <TokenIcon
               symbol={borrow.asset.symbol}
               logoUrl={tokenImageUrl(position.chainId, borrow.asset.address)}
               avatarProps={{ sx: { width: 32, height: 32, fontSize: 11 } }}
             />
             <Box sx={{ minWidth: 0 }}>
-              <Typography variant="h5" noWrap>
+              {/* Let the full pair label fit in narrow portfolio columns. */}
+              <Typography variant="h5" sx={{ overflowWrap: 'anywhere' }}>
                 {collateral.asset.symbol} → {borrow.asset.symbol}
               </Typography>
               <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
@@ -516,7 +516,7 @@ function DepositRow({
   const isEarn = deposit.vault.type === 'EulerEarn';
   const assets = rawAmount(deposit.assets, deposit.vault.asset.decimals);
   return (
-    <Paper variant="outlined" sx={{ padding: 2, borderRadius: 1, borderColor: theme.palette.divider }}>
+    <Paper variant="outlined" sx={{ padding: 2, bgcolor: 'var(--surface3)', boxShadow: 'none' }}>
       <Grid container spacing={2} alignItems="center">
         <Grid size={{ xs: 12, md: 4 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -527,7 +527,8 @@ function DepositRow({
             />
             <Box sx={{ minWidth: 0 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                <Typography variant="h5" noWrap>
+                {/* Let long vault symbols wrap beside the deposit type. */}
+                <Typography variant="h5" sx={{ overflowWrap: 'anywhere' }}>
                   {deposit.vault.shares.symbol}
                 </Typography>
                 <Chip
@@ -602,14 +603,14 @@ function Metric({
   info?: React.ReactNode;
 }) {
   return (
-    <Grid size={{ xs: 6, sm: 4, md: 1.5 }}>
+    <Grid size={{ xs: 6, sm: 4, md: 3, lg: 1.5 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
         <Typography variant="body2" color="text.secondary" noWrap>
           {label}
         </Typography>
         {info}
       </Box>
-      <Typography variant="h5" sx={{ color: valueColor }}>
+      <Typography variant="h5" sx={{ color: valueColor, minWidth: 0, overflowWrap: 'anywhere' }}>
         {value}
       </Typography>
       {extra && (

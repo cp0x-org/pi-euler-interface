@@ -17,8 +17,7 @@ import {
   Stack,
   TextField,
   Tooltip,
-  Typography,
-  useTheme
+  Typography
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import HubOutlinedIcon from '@mui/icons-material/HubOutlined';
@@ -67,7 +66,6 @@ function deepLinkTarget(params: URLSearchParams): string | null {
 }
 
 export default function ExplorePage() {
-  const theme = useTheme();
   const t = useTranslate();
   const { chains } = getRuntimeConfig();
   const [searchParams] = useSearchParams();
@@ -298,15 +296,15 @@ export default function ExplorePage() {
         <Avatar
           aria-hidden="true"
           variant="rounded"
-          sx={{ width: 56, height: 56, bgcolor: 'transparent', border: `1px solid ${theme.palette.divider}` }}
+          sx={{ width: 56, height: 56, bgcolor: 'var(--surface2)' }}
         >
-          <HubOutlinedIcon sx={{ color: theme.palette.secondary.main }} />
+          <HubOutlinedIcon sx={{ color: 'text.secondary' }} />
         </Avatar>
         <Box>
           <Typography variant="h2" component="h1">
             {t('explore.title', 'Explore')}
           </Typography>
-          <Typography variant="body1" sx={{ color: theme.palette.grey[500] }}>
+          <Typography variant="body1" sx={{ color: 'text.secondary' }}>
             {t('explore.subtitle', 'Discover lending markets across Euler. Filter by asset, risk manager, or market type.')}
           </Typography>
         </Box>
@@ -367,7 +365,7 @@ export default function ExplorePage() {
             value={entityFilter}
             onChange={(e, v) => setEntityFilter(v)}
             renderTags={(value, getTagProps) =>
-              value.map((option, index) => <Chip label={option} {...getTagProps({ index })} size="small" />)
+              value.map((option, index) => <Chip label={<span style={{ textTransform: 'none' }}>{option}</span>} {...getTagProps({ index })} size="small" />)
             }
             slotProps={{ popupIndicator: { 'aria-label': t('common.showRiskManagerOptions', 'Show risk manager options') } }}
             renderInput={(params) => <TextField {...params} label={t('common.riskManager', 'Risk manager')} />}
@@ -381,7 +379,7 @@ export default function ExplorePage() {
             value={assetFilter}
             onChange={(e, v) => setAssetFilter(v)}
             renderTags={(value, getTagProps) =>
-              value.map((option, index) => <Chip label={option} {...getTagProps({ index })} size="small" />)
+              value.map((option, index) => <Chip label={<span style={{ textTransform: 'none' }}>{option}</span>} {...getTagProps({ index })} size="small" />)
             }
             slotProps={{ popupIndicator: { 'aria-label': t('common.showAssetOptions', 'Show asset options') } }}
             renderInput={(params) => <TextField {...params} label={t('common.asset', 'Asset')} />}
@@ -434,12 +432,6 @@ export default function ExplorePage() {
                   element.scrollIntoView({ block: 'start', behavior: 'smooth' });
                 }
               }}
-              sx={{
-                padding: '20px 24px',
-                border: `1px solid ${theme.palette.divider}`,
-                transition: 'border-color 0.2s',
-                '&:hover': { borderColor: theme.palette.secondary.main }
-              }}
             >
               {/* Disclosure: the whole summary row toggles the market's graph/matrix detail. */}
               <Box
@@ -450,7 +442,13 @@ export default function ExplorePage() {
                     toggleExpanded(card.chainId, card.slug);
                   }
                 }}
-                sx={{ cursor: 'pointer' }}
+                sx={{
+                  cursor: 'pointer',
+                  p: { xs: 2, sm: 3 },
+                  borderRadius: 'var(--r-card)',
+                  '&:hover': { bgcolor: 'var(--menu-hover)' },
+                  '&:focus-visible': { outline: '2px solid var(--accent)', outlineOffset: -2 }
+                }}
                 role="button"
                 tabIndex={0}
                 aria-expanded={expanded}
@@ -469,19 +467,19 @@ export default function ExplorePage() {
                       {(card.entityNames[0] || card.name).slice(0, 1)}
                     </Avatar>
                     <Box sx={{ minWidth: 0 }}>
-                      <Stack direction="row" spacing={0.75} alignItems="center">
-                        <Typography variant="body2" sx={{ color: theme.palette.grey[500] }}>
+                      <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                           {card.entityNames.join(' & ')}
                         </Typography>
                         <ChainBadge chainId={card.chainId} />
                       </Stack>
-                      <Typography variant="h3" component="h2" sx={{ margin: '2px 0' }}>
+                      <Typography variant="h3" component="h2" sx={{ margin: '2px 0', overflowWrap: 'anywhere' }}>
                         {card.name}
                       </Typography>
                       <Typography
                         variant="body2"
                         sx={{
-                          color: theme.palette.grey[500],
+                          color: 'text.secondary',
                           display: '-webkit-box',
                           WebkitBoxOrient: 'vertical',
                           WebkitLineClamp: { xs: 2, sm: 1 },
@@ -494,10 +492,10 @@ export default function ExplorePage() {
                   </Box>
                   <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, flexShrink: 0 }}>
                     <Box sx={{ textAlign: 'right' }}>
-                      <Typography variant="body2" sx={{ color: theme.palette.grey[400] }}>
+                      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                         {t('explore.card.assets', '{count} assets', { count: resolved?.assetCount ?? card.assetCount })}
                       </Typography>
-                      <Typography variant="body2" sx={{ color: theme.palette.grey[500] }}>
+                      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                         {t('explore.card.pairs', '{count} pairs', { count: resolved?.pairCount ?? card.pairCount })}
                       </Typography>
                       {(resolved?.unknownVaults ?? card.unknownVaults) > 0 && (
@@ -508,7 +506,7 @@ export default function ExplorePage() {
                     </Box>
                     <ExpandMoreIcon
                       sx={{
-                        color: theme.palette.grey[500],
+                        color: expanded ? 'var(--accent)' : 'text.secondary',
                         transition: 'transform 0.2s',
                         transform: expanded ? 'rotate(180deg)' : 'none'
                       }}
@@ -519,7 +517,7 @@ export default function ExplorePage() {
                 {/* Bottom: stats | asset icon cluster */}
                 <Grid container spacing={2} alignItems="center">
                   <Grid size={{ xs: 6, sm: 3, md: 2.5 }}>
-                    <Typography variant="body2" sx={{ color: theme.palette.grey[500] }}>
+                    <Typography variant="overline" component="div" color="text.secondary">
                       {t('common.totalSupply', 'Total supply')}
                     </Typography>
                     <Typography variant="h4" component="p">
@@ -527,7 +525,7 @@ export default function ExplorePage() {
                     </Typography>
                   </Grid>
                   <Grid size={{ xs: 6, sm: 3, md: 2.5 }}>
-                    <Typography variant="body2" sx={{ color: theme.palette.grey[500] }}>
+                    <Typography variant="overline" component="div" color="text.secondary">
                       {t('common.totalBorrowed', 'Total borrowed')}
                     </Typography>
                     <Typography variant="h4" component="p">
@@ -535,7 +533,7 @@ export default function ExplorePage() {
                     </Typography>
                   </Grid>
                   <Grid size={{ xs: 6, sm: 3, md: 2.5 }}>
-                    <Typography variant="body2" sx={{ color: theme.palette.grey[500] }}>
+                    <Typography variant="overline" component="div" color="text.secondary">
                       {t('common.availableLiquidity', 'Available liquidity')}
                     </Typography>
                     <Typography variant="h4" component="p">
@@ -544,25 +542,25 @@ export default function ExplorePage() {
                   </Grid>
                   <Grid size={{ xs: 6, sm: 3, md: 2.5 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                      <Typography variant="body2" sx={{ color: theme.palette.grey[500] }}>
+                      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                         {t('common.maxRoe', 'Max ROE')}
                       </Typography>
                       <Tooltip
                         title={t('explore.maxRoeHint', 'Estimated max return on equity for a leveraged loop at the pair borrow LTV')}
                         arrow
                       >
-                        <InfoOutlinedIcon sx={{ fontSize: 14, color: theme.palette.grey[600] }} />
+                        <InfoOutlinedIcon sx={{ fontSize: 14, color: 'text.secondary' }} />
                       </Tooltip>
                     </Box>
                     {card.maxRoe !== null ? (
                       <Typography variant="h4" component="p">
                         {card.maxRoe.toFixed(2)}%{' '}
-                        <Typography component="span" variant="body2" sx={{ color: theme.palette.grey[500] }}>
+                        <Typography component="span" variant="body2" sx={{ color: 'text.secondary' }}>
                           {card.maxRoePair}
                         </Typography>
                       </Typography>
                     ) : (
-                      <Typography variant="h4" component="p" sx={{ color: theme.palette.grey[600] }}>
+                      <Typography variant="h4" component="p" sx={{ color: 'text.secondary' }}>
                         —
                       </Typography>
                     )}
@@ -575,7 +573,7 @@ export default function ExplorePage() {
                         aria-label={t('explore.card.assetsList', 'Assets in this market: {assets}', {
                           assets: card.assets.map((a) => a.symbol).join(', ')
                         })}
-                        sx={{ '& .MuiAvatar-root': { width: 26, height: 26, fontSize: 10, border: `1px solid ${theme.palette.divider}` } }}
+                        sx={{ '& .MuiAvatar-root': { width: 26, height: 26, fontSize: 10 } }}
                       >
                         {card.assets.map((a) => (
                           <Tooltip key={a.address} title={a.symbol} arrow>
@@ -594,7 +592,13 @@ export default function ExplorePage() {
                   id={detailsId}
                   role="group"
                   aria-label={t('explore.card.detailsLabel', '{market} lending and borrowing options', { market: card.name })}
-                  sx={{ marginTop: 2.5, paddingTop: 2.5, borderTop: `1px solid ${theme.palette.divider}` }}
+                  sx={{
+                    px: { xs: 1.5, sm: 2 },
+                    py: 2,
+                    bgcolor: 'var(--surface2)',
+                    borderEndStartRadius: 'var(--r-card)',
+                    borderEndEndRadius: 'var(--r-card)'
+                  }}
                 >
                   <ExploreMarketExperience
                     chainId={card.chainId}

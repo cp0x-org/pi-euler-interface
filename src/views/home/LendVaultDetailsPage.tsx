@@ -15,8 +15,7 @@ import {
   Stack,
   Tab,
   Tabs,
-  Typography,
-  useTheme
+  Typography
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
@@ -52,7 +51,6 @@ function entityForProduct(product: EulerProduct | undefined, entities: Record<st
 }
 
 export default function LendVaultDetailsPage() {
-  const theme = useTheme();
   const t = useTranslate();
   const navigate = useNavigate();
   const { lendAddress = '' } = useParams<{ lendAddress: string }>();
@@ -115,24 +113,27 @@ export default function LendVaultDetailsPage() {
           avatarProps={{ sx: { width: 48, height: 48 } }}
         />
         <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography color="text.secondary" noWrap>
-            {vault.name}
+          <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 0.5 }}>
+            <Typography color="text.secondary" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+              {vault.name}
+            </Typography>
             <IconButton
               size="small"
               onClick={() => copy.copyToClipboard(vault.address)}
               aria-label={t('common.copyVaultAddress', 'Copy vault address')}
+              sx={{ flexShrink: 0 }}
             >
               <ContentCopyIcon sx={{ fontSize: 16 }} />
             </IconButton>
-          </Typography>
-          <Typography variant="h2">{vault.asset.symbol}</Typography>
+          </Box>
+          <Typography variant="h2" sx={{ overflowWrap: 'anywhere' }}>{vault.asset.symbol}</Typography>
         </Box>
       </Box>
       <Grid container spacing={2.5} alignItems="flex-start">
         <Grid size={{ xs: 12, md: 7 }} sx={{ order: { xs: 2, md: 1 } }}>
           <Stack spacing={2}>
-            <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}`, borderRadius: 1 }}>
-              <Typography variant="h3" sx={{ marginBottom: 2 }}>
+            <Paper sx={{ padding: 3 }}>
+              <Typography variant="overline" component="h3" color="text.secondary" sx={{ mb: 2 }}>
                 {t('common.overview', 'Overview')}
               </Typography>
               {product?.description && (
@@ -170,8 +171,8 @@ export default function LendVaultDetailsPage() {
                   : t('lendDetail.noCollateralMarkets', 'No collateral markets')}
               </Typography>
             </Paper>
-            <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}`, borderRadius: 1 }}>
-              <Typography variant="h3" sx={{ marginBottom: 2 }}>
+            <Paper sx={{ padding: 3 }}>
+              <Typography variant="overline" component="h3" color="text.secondary" sx={{ mb: 2 }}>
                 {t('common.statistics', 'Statistics')}
               </Typography>
               <Stack spacing={2}>
@@ -186,10 +187,12 @@ export default function LendVaultDetailsPage() {
             </Paper>
             <Accordion
               defaultExpanded
-              sx={{ border: '1px solid', borderColor: 'divider', boxShadow: 'none', '&:before': { display: 'none' } }}
+              sx={{ '&:before': { display: 'none' }, '&:first-of-type, &:last-of-type': { borderRadius: 'var(--r-card)' } }}
             >
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Typography variant="h3">{t('lendDetail.collateralMarkets', 'Collateral markets')}</Typography>
+                <Typography variant="overline" component="h3" color="text.secondary">
+                  {t('lendDetail.collateralMarkets', 'Collateral markets')}
+                </Typography>
               </AccordionSummary>
               <AccordionDetails>
                 <Stack spacing={1.5}>
@@ -200,8 +203,9 @@ export default function LendVaultDetailsPage() {
                         display: 'flex',
                         justifyContent: 'space-between',
                         gap: 2,
-                        borderTop: `1px solid ${theme.palette.divider}`,
-                        paddingTop: 1.5
+                        p: 1.5,
+                        bgcolor: 'var(--surface3)',
+                        borderRadius: 'var(--r-control)'
                       }}
                     >
                       <Typography>{collateral.collateralName || collateral.collateralSymbol}</Typography>
@@ -216,8 +220,8 @@ export default function LendVaultDetailsPage() {
                 </Stack>
               </AccordionDetails>
             </Accordion>
-            <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}`, borderRadius: 1 }}>
-              <Typography variant="h3" sx={{ marginBottom: 2 }}>
+            <Paper sx={{ padding: 3 }}>
+              <Typography variant="overline" component="h3" color="text.secondary" sx={{ mb: 2 }}>
                 {t('common.addresses', 'Addresses')}
               </Typography>
               <Stat label={t('common.vault', 'Vault')} value={addressLabel(vault.address)} />
@@ -225,14 +229,14 @@ export default function LendVaultDetailsPage() {
             </Paper>
           </Stack>
         </Grid>
-        <Grid size={{ xs: 12, md: 5 }} sx={{ order: { xs: 1, md: 2 }, position: { md: 'sticky' }, top: { md: 96 } }}>
-          <Paper sx={{ border: `1px solid ${theme.palette.divider}`, borderRadius: 1, overflow: 'hidden' }}>
+        <Grid size={{ xs: 12, md: 5 }} sx={{ order: { xs: 1, md: 2 }, position: { md: 'sticky' }, top: { md: 'calc(var(--app-header-h, 64px) + 16px)' } }}>
+          <Paper sx={{ overflow: 'hidden' }}>
             <Tabs
               value={actionTab}
               onChange={(_, value) => setActionTab(value)}
               variant="fullWidth"
               aria-label={t('lendDetail.actionsLabel', 'Lending vault actions')}
-              sx={{ borderBottom: `1px solid ${theme.palette.divider}` }}
+              sx={{ p: 0.5 }}
             >
               <Tab label={t('common.supply', 'Supply')} />
               <Tab label={t('common.withdraw', 'Withdraw')} />

@@ -197,7 +197,7 @@ export default function BorrowDetailPage() {
 
   if (!valid)
     return (
-      <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}` }}>
+      <Paper sx={{ padding: 3 }}>
         <Typography color="error">{t('borrowDetail.invalidPair', 'Invalid borrow market address pair.')}</Typography>
         <Button sx={{ marginTop: 2 }} startIcon={<ArrowBackIcon />} onClick={() => navigate(`/borrow?network=${chainId}`)}>
           {t('borrowDetail.back', 'Back to Borrow')}
@@ -212,7 +212,7 @@ export default function BorrowDetailPage() {
     );
   if (vaultsQuery.error || !borrowVault || !collateralConfig)
     return (
-      <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}` }}>
+      <Paper sx={{ padding: 3 }}>
         <Typography color="error">
           {t('borrowDetail.collateralNotAccepted', 'This collateral is not accepted by the selected borrow market.')}
         </Typography>
@@ -237,7 +237,7 @@ export default function BorrowDetailPage() {
             logoUrl={collateralAssetAddress ? tokenImageUrl(chainId, collateralAssetAddress) : ''}
             avatarProps={{ sx: { width: 40, height: 40, fontSize: 12 } }}
           />
-          <ArrowForwardIcon sx={{ fontSize: 18, color: theme.palette.grey[500], mx: 0.5 }} />
+          <ArrowForwardIcon sx={{ fontSize: 18, color: 'text.secondary', mx: 0.5 }} />
           <TokenIcon
             symbol={borrowVault.asset.symbol}
             logoUrl={tokenImageUrl(chainId, borrowVault.asset.address)}
@@ -248,7 +248,7 @@ export default function BorrowDetailPage() {
           <Typography variant="h2" sx={{ lineHeight: 1.1 }}>
             {collateralSymbol} → {borrowVault.asset.symbol}
           </Typography>
-          <Typography variant="body2" sx={{ color: theme.palette.grey[500] }} noWrap>
+          <Typography variant="body2" sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }}>
             {t('borrowDetail.subtitle', '{market} · Borrow {borrow} against {collateral}', {
               market: product?.name ?? borrowVault.name,
               borrow: borrowVault.asset.symbol,
@@ -262,8 +262,8 @@ export default function BorrowDetailPage() {
         {/* Info column */}
         <Grid size={{ xs: 12, md: 7 }} sx={{ order: { xs: 2, md: 1 } }}>
           <Stack spacing={2}>
-            <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}`, borderRadius: 1 }}>
-              <Typography variant="h3" sx={{ marginBottom: 2 }}>
+            <Paper sx={{ padding: 3 }}>
+              <Typography variant="overline" component="h3" color="text.secondary" sx={{ mb: 2 }}>
                 {t('common.overview', 'Overview')}
               </Typography>
               {product?.description && (
@@ -280,7 +280,7 @@ export default function BorrowDetailPage() {
                       src={entityLogoUrl(riskManager?.logo)}
                       alt=""
                       aria-hidden="true"
-                      sx={{ width: 22, height: 22, borderRadius: '50%' }}
+                      sx={{ width: 22, height: 22, borderRadius: 'var(--r-pill)' }}
                     />
                     <Typography variant="h4">{riskManager?.name ?? '-'}</Typography>
                   </Box>
@@ -288,7 +288,7 @@ export default function BorrowDetailPage() {
                 <Overview label={t('common.collateral', 'Collateral')}>
                   {collateralSymbol}
                   {collateralPrice > 0 && (
-                    <Typography component="span" variant="body2" sx={{ color: theme.palette.grey[500], ml: 0.75 }}>
+                    <Typography component="span" variant="body2" sx={{ color: 'text.secondary', ml: 0.75 }}>
                       ${collateralPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}
                     </Typography>
                   )}
@@ -296,7 +296,7 @@ export default function BorrowDetailPage() {
                 <Overview label={t('common.borrow', 'Borrow')}>
                   {borrowVault.asset.symbol}
                   {borrowPrice > 0 && (
-                    <Typography component="span" variant="body2" sx={{ color: theme.palette.grey[500], ml: 0.75 }}>
+                    <Typography component="span" variant="body2" sx={{ color: 'text.secondary', ml: 0.75 }}>
                       ${borrowPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })}
                     </Typography>
                   )}
@@ -304,8 +304,8 @@ export default function BorrowDetailPage() {
               </Grid>
             </Paper>
 
-            <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}`, borderRadius: 1 }}>
-              <Typography variant="h3" sx={{ marginBottom: 2 }}>
+            <Paper sx={{ padding: 3 }}>
+              <Typography variant="overline" component="h3" color="text.secondary" sx={{ mb: 2 }}>
                 {t('common.marketParameters', 'Market parameters')}
               </Typography>
               <Stack spacing={1.5}>
@@ -339,8 +339,8 @@ export default function BorrowDetailPage() {
               </Stack>
             </Paper>
 
-            <Paper sx={{ padding: 3, border: `1px solid ${theme.palette.divider}`, borderRadius: 1 }}>
-              <Typography variant="h3" sx={{ marginBottom: 2 }}>
+            <Paper sx={{ padding: 3 }}>
+              <Typography variant="overline" component="h3" color="text.secondary" sx={{ mb: 2 }}>
                 {t('common.addresses', 'Addresses')}
               </Typography>
               <Stack spacing={1.25}>
@@ -356,14 +356,14 @@ export default function BorrowDetailPage() {
         </Grid>
 
         {/* Action column */}
-        <Grid size={{ xs: 12, md: 5 }} sx={{ order: { xs: 1, md: 2 }, position: { md: 'sticky' }, top: { md: 96 } }}>
-          <Paper sx={{ border: `1px solid ${theme.palette.divider}`, borderRadius: 1, overflow: 'hidden' }}>
+        <Grid size={{ xs: 12, md: 5 }} sx={{ order: { xs: 1, md: 2 }, position: { md: 'sticky' }, top: { md: 'calc(var(--app-header-h, 64px) + 16px)' } }}>
+          <Paper sx={{ overflow: 'hidden' }}>
             <Tabs
               value={activeTab}
               onChange={(_, value) => setTab(value)}
               variant="fullWidth"
               aria-label={t('borrowDetail.actionsLabel', 'Borrow market actions')}
-              sx={{ borderBottom: `1px solid ${theme.palette.divider}` }}
+              sx={{ p: 0.5 }}
             >
               <Tab label={t('common.borrow', 'Borrow')} />
               {SHOW_MULTIPLY && <Tab label={t('borrowDetail.multiply', 'Multiply')} />}
@@ -405,7 +405,7 @@ export default function BorrowDetailPage() {
                       <Typography variant="body2" color="text.secondary">
                         {t('borrowDetail.multiplier', 'Multiplier')}
                       </Typography>
-                      <Typography variant="h4" sx={{ color: theme.palette.secondary.main }}>
+                      <Typography variant="h4">
                         {leverage.toFixed(2)}×
                       </Typography>
                     </Box>
@@ -416,7 +416,7 @@ export default function BorrowDetailPage() {
                       step={0.05}
                       onChange={(_, value) => setLeverage(value as number)}
                       aria-label={t('borrowDetail.multiplierSlider', 'Leverage multiplier')}
-                      color="secondary"
+                      color="primary"
                     />
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                       <Typography variant="caption" color="text.secondary">
@@ -495,14 +495,13 @@ function Overview({ label, children }: { label: string; children: React.ReactNod
 }
 
 function Row({ label, value, hint, valueColor }: { label: string; value: string; hint?: string; valueColor?: string }) {
-  const theme = useTheme();
   return (
     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
         <Typography color="text.secondary">{label}</Typography>
         {hint && (
           <Tooltip title={hint} arrow>
-            <InfoOutlinedIcon sx={{ fontSize: 14, color: theme.palette.grey[600] }} />
+            <InfoOutlinedIcon sx={{ fontSize: 14, color: 'text.secondary' }} />
           </Tooltip>
         )}
       </Box>
@@ -532,9 +531,8 @@ function AddressRow({ label, address, onCopy }: { label: string; address: string
 }
 
 function PreviewBox({ children }: { children: React.ReactNode }) {
-  const theme = useTheme();
   return (
-    <Box sx={{ border: `1px solid ${theme.palette.divider}`, borderRadius: 1, padding: 2 }}>
+    <Box sx={{ bgcolor: 'var(--surface3)', borderRadius: 'var(--r-control)', padding: 2 }}>
       <Stack spacing={1.25}>{children}</Stack>
     </Box>
   );
@@ -557,12 +555,11 @@ function AmountField({
   usd: number;
   helper?: string;
 }) {
-  const theme = useTheme();
   const t = useTranslate();
   return (
-    <Paper variant="outlined" sx={{ padding: 2, borderRadius: 1, borderColor: theme.palette.divider }}>
+    <Paper variant="outlined" sx={{ padding: 2, bgcolor: 'var(--surface3)', boxShadow: 'none' }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="overline" color="text.secondary">
           {label}
         </Typography>
         {helper && (
@@ -578,10 +575,34 @@ function AmountField({
           onChange={(event) => onChange(sanitizeAmount(event.target.value))}
           placeholder="0.00"
           inputProps={{ inputMode: 'decimal', 'aria-label': t('form.fieldAmountLabel', '{label} amount in {symbol}', { label, symbol }) }}
-          sx={{ '& input': { fontSize: 28, fontWeight: 500, padding: 0 } }}
+          sx={{
+            flex: '1 1 0%',
+            minWidth: 0,
+            containerType: 'inline-size',
+            borderRadius: 'var(--r-control)',
+            '&.Mui-focused': { outline: '2px solid var(--accent)', outlineOffset: 2 },
+            '& input': {
+              fontSize: `clamp(16px, calc(100cqi / (${Math.max(value.length, 9)} * 0.62)), 24px)`,
+              fontWeight: 600,
+              letterSpacing: 'var(--t-amount-tracking)',
+              // Keep amounts readable when the browser lacks field-sizing.
+              width: '100%',
+              '@supports (field-sizing: content)': {
+                fieldSizing: 'content',
+                width: 'auto'
+              },
+              minWidth: '14ch',
+              maxWidth: '100%',
+              padding: 0,
+              '&::placeholder': { fontWeight: 400, color: 'var(--dim)', opacity: 1 },
+              '@container (max-width: 220px)': { minWidth: 'min(14ch, 100%)' }
+            }
+          }}
         />
-        <TokenIcon symbol={symbol} logoUrl={logoUrl} avatarProps={{ sx: { width: 24, height: 24, fontSize: 9 } }} />
-        <Typography variant="h4">{symbol}</Typography>
+        <TokenIcon symbol={symbol} logoUrl={logoUrl} avatarProps={{ sx: { width: 24, height: 24, fontSize: 9 } }} sx={{ flexShrink: 0 }} />
+        <Typography variant="h4" sx={{ minWidth: 0, maxWidth: '40%', overflowWrap: 'anywhere' }}>
+          {symbol}
+        </Typography>
       </Box>
       <Typography variant="body2" color="text.secondary">
         ${usd.toLocaleString('en-US', { maximumFractionDigits: 2 })}
@@ -607,7 +628,7 @@ function ActionButton({
 }) {
   if (!account)
     return (
-      <Button variant="contained" color="secondary" size="large" onClick={() => onConnect?.()} sx={{ minHeight: 48, fontWeight: 600 }}>
+      <Button variant="contained" size="large" onClick={() => onConnect?.()} sx={{ minHeight: 48, fontWeight: 600 }}>
         {connectLabel}
       </Button>
     );
@@ -616,7 +637,7 @@ function ActionButton({
       <Button variant="contained" color="secondary" size="large" fullWidth disabled sx={{ minHeight: 48, fontWeight: 600 }}>
         {label}
       </Button>
-      <LinearProgress sx={{ marginTop: 1, borderRadius: 1, opacity: 0.35 }} />
+      <LinearProgress sx={{ mt: 1, opacity: 0.45 }} />
       <Chip label={pendingLabel} size="small" variant="outlined" sx={{ marginTop: 1 }} />
     </Box>
   );

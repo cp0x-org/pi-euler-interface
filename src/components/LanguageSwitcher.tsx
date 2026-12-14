@@ -1,7 +1,6 @@
 import { useId } from 'react';
 import MenuItem from '@mui/material/MenuItem';
 import Select, { SelectChangeEvent } from '@mui/material/Select';
-import { useTheme } from '@mui/material/styles';
 
 import useConfig from 'hooks/useConfig';
 import useTranslate from 'hooks/useTranslate';
@@ -19,7 +18,6 @@ const LANGUAGES: { value: I18n; short: string; label: string }[] = [
  * to the persisted app config (localStorage) and never touches wallet, network or contract state.
  */
 export default function LanguageSwitcher() {
-  const theme = useTheme();
   const { i18n, onChangeLocale } = useConfig();
   const t = useTranslate();
   const labelId = useId();
@@ -43,11 +41,13 @@ export default function LanguageSwitcher() {
       renderValue={(selected) => LANGUAGES.find((language) => language.value === selected)?.short ?? selected}
       sx={{
         minWidth: 76,
-        height: 36,
-        color: 'text.primary',
-        '& .MuiSelect-select': { paddingY: 0.5, paddingLeft: 1.25, fontSize: '0.875rem', fontWeight: 500 },
-        '& .MuiOutlinedInput-notchedOutline': { borderColor: theme.palette.divider },
-        '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: theme.palette.secondary.main }
+        height: 40,
+        bgcolor: 'var(--surface2)',
+        boxShadow: 'var(--sh-button)',
+        borderRadius: 'var(--r-pill)',
+        color: 'var(--ink)',
+        '& .MuiSelect-select': { paddingY: 0.5, paddingLeft: 1.5, fontSize: 'var(--t-body-size)', fontWeight: 500 },
+        '&:hover': { bgcolor: 'var(--menu-hover)' }
       }}
     >
       {LANGUAGES.map((language) => (
