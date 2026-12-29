@@ -1,6 +1,8 @@
 @media (max-width: 899px) {
   .euler-shell > div > header {
     flex-wrap: wrap;
+    /* a row that holds only the site menu's burger stays at the right edge */
+    justify-content: flex-end;
     height: auto;
     min-height: 64px;
     padding-block: 8px;
