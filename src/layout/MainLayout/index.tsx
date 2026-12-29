@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, type MouseEvent } from 'react';
 import { matchPath, Outlet, useHref, useLocation, useNavigate } from 'react-router-dom';
 import { AppShell } from '@cp0x/pi-ui';
+// The top menu of cp0x.com, the same in every cp0x interface: registers <cp0x-site-menu>.
+import '@cp0x/site-menu';
+import type {} from '@cp0x/site-menu/react';
 
 import { styled, useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
@@ -10,7 +13,6 @@ import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 
 import { donate, footerLinks, socials } from './Footer';
-import { menuItems } from './Header/MenuItems';
 import ConnectButtonCustom from 'components/ConnectButtonCustom';
 import LanguageSwitcher from 'components/LanguageSwitcher';
 import Loader from 'ui-component/Loader';
@@ -46,7 +48,7 @@ export default function MainLayout() {
   const t = useTranslate();
   const downMD = useMediaQuery(theme.breakpoints.down('md'));
 
-  const { miniDrawer } = useConfig();
+  const { miniDrawer, i18n } = useConfig();
   const { menuMasterLoading } = useGetMenuMaster();
   const shellRef = useRef<HTMLDivElement>(null);
 
@@ -64,12 +66,6 @@ export default function MainLayout() {
   const homeHref = useHref('/');
   const currentTabIndex = tabs.findIndex((tab) => location.pathname.includes(tab.path));
 
-  // Keep the app open when users follow external shell links.
-  const nav = menuItems.map(({ titleId, title, href }) => ({
-    label: t(titleId, title),
-    href: href === '/' ? homeHref : href,
-    newTab: /^https?:/.test(href)
-  }));
   const localizedFooterLinks = footerLinks.map(({ href, label, labelId }) => ({
     href,
     label: labelId === undefined ? label : t(labelId, label),
@@ -140,7 +136,8 @@ export default function MainLayout() {
       <AppShell
         product="Euler"
         homeHref={homeHref}
-        nav={nav}
+        // The short header of the site menu: cp0x, Permissionless Interfaces and More.
+        menu={<cp0x-site-menu locale={i18n} compact />}
         labels={{
           menu: t('site.openMenu', 'Open site menu'),
           closeMenu: t('site.closeMenu', 'Close site menu'),

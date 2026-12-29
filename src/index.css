@@ -9,15 +9,6 @@ html {
   background: var(--bg);
 }
 
-.euler-shell > div > header nav a {
-  padding: 4px 8px;
-  border-radius: var(--r-chip);
-}
-
-.euler-shell > div > header nav a:hover {
-  background: var(--menu-hover);
-}
-
 @media (max-width: 639px) {
   .euler-shell > div > header {
     gap: 8px;
